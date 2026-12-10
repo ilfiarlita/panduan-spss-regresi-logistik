@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panduan SPSS Regresi Logistik</title>
+<meta name="claude:search" content="Panduan interaktif langkah demi langkah analisis regresi logistik biner, multinomial, dan ordinal di SPSS. Tiap langkah menampilkan tiruan kotak dialog SPSS dengan isian bernomor, tabel output yang diharapkan dengan angka penting disorot, kartu kegunaan output, dan template uji hipotesis. Mirip tutorial software atau buku panduan praktikum statistika.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f1e1b;--mut:#6b6a64;--line:#e3e1da;--acc:#185FA5;--accbg:#E6F1FB;--hl:#fff1a8;--ok:#0F6E56;--okbg:#E1F5EE;--warn:#854F0B;--warnbg:#FAEEDA;--spss:#dde3ea}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#211f1d;--ink:#ecebe6;--mut:#a3a19a;--line:#3a3834;--accbg:#0C2c4c;--hl:#5c4d00;--okbg:#08342b;--warnbg:#3d2a07;--spss:#2c3036}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Figtree,system-ui,sans-serif}
+h1,h2,h3{line-height:1.25;margin:0}code,.mono{font-family:"JetBrains Mono",monospace;font-size:.88em}
+mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;margin-right:auto}.brand small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:none;color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.tab.on{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff}
+</style>
+<header class="top"><div class="in"><div class="brand">Panduan SPSS Regresi Logistik<small>Biner · Multinomial · Ordinal — tugas infografis Pemodelan Data Kategorik</small></div><nav class="tabs" id="tabs"></nav></div></header>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 60px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px}
+.side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}
+.side h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:4px 0 10px}
+.side a{display:flex;gap:8px;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
+.side a:hover{background:var(--line)}.side a.on{background:var(--accbg);color:var(--acc);font-weight:600}
+.side a .no{flex:none;width:34px;color:var(--mut);font-variant-numeric:tabular-nums}.side a.done .no::after{content:" ✓";color:var(--ok)}
+.prog{height:4px;background:var(--line);border-radius:4px;margin:0 0 12px;overflow:hidden}.prog i{display:block;height:100%;background:var(--c,var(--acc))}
+.pick{display:none;width:100%;padding:8px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none}.side .list{display:none}.pick{display:block}}
+</style>
+<div class="wrap"><aside class="side"><h3 id="sideT"></h3><div class="prog"><i id="progBar"></i></div><select class="pick" id="pick" aria-label="Pilih langkah"></select><div class="list" id="list"></div></aside>
+<style>
+main{min-width:0}.step-h{margin-bottom:18px}.kicker{font-size:13px;font-weight:600;color:var(--c,var(--acc));text-transform:uppercase;letter-spacing:.06em}
+.step-h h1{font-size:28px;margin:4px 0 8px}.why{font-size:17px;color:var(--ink);max-width:760px;text-align:justify}
+.blk{margin:18px 0}.blk>h3{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.blk>h3 .tg{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--mut)}
+.menu{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.menu span{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:14px;font-weight:500}.menu b{color:var(--mut);font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.use{border-left:4px solid var(--ok);background:var(--okbg);border-radius:0 10px 10px 0;padding:12px 16px}.use b{color:var(--ok)}
+.trap{border-left:4px solid var(--warn);background:var(--warnbg);border-radius:0 10px 10px 0;padding:12px 16px}.trap b{color:var(--warn)}
+.navb{display:flex;justify-content:space-between;gap:10px;margin-top:32px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer}
+.btn.pri{background:var(--c,var(--acc));border-color:var(--c,var(--acc));color:#fff}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}table.t th{color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}ol.n{padding-left:0;list-style:none;counter-reset:n;margin:10px 0 0}ol.n li{counter-increment:n;position:relative;padding-left:34px;margin:6px 0}
+ol.n li::before{content:counter(n);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:#d6342c;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+</style>
+<style>
+.dlg{background:var(--spss);border:1px solid #9aa4b1;border-radius:6px;max-width:720px;font:13px/1.4 "Segoe UI",Tahoma,Arial,sans-serif;color:#111;overflow:hidden}
+.dlg .tb{background:linear-gradient(#f4f6f9,#e3e8ee);border-bottom:1px solid #9aa4b1;padding:6px 10px;font-weight:600;display:flex;justify-content:space-between}.dlg .tb i{font-style:normal;color:#555;letter-spacing:6px}
+.dlg .bd{padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;background:#eef1f5}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.2fr);gap:8px;align-items:start}
+.lb{background:#fff;border:1px solid #8c96a3;min-height:150px;padding:3px;overflow:hidden}.lb div{padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb.sm{min-height:26px}.lb .sel{background:#cfe3fb}.ic{display:inline-block;width:14px;margin-right:4px;font-size:11px;text-align:center;color:#2c6db3}
+.arr{display:flex;flex-direction:column;gap:46px;padding-top:24px}.arr span{width:30px;height:24px;border:1px solid #8c96a3;background:#f7f8fa;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.tgt label{display:block;font-size:12px;margin:2px 0}.tgt>div{position:relative;margin-bottom:8px}
+.sbtn{display:flex;flex-direction:column;gap:6px}.sbtn span,.foot span{border:1px solid #8c96a3;background:#f7f8fa;border-radius:3px;padding:3px 10px;text-align:center;white-space:nowrap;position:relative}
+.sbtn span.bad,.foot span.bad{border:0;background:#d6342c;padding:0;border-radius:50%;width:20px;height:20px;position:absolute;right:-8px;top:-9px}
+.sbtn span.hot{border-color:#d6342c;box-shadow:0 0 0 2px #f6c3bf}
+.foot{display:flex;justify-content:center;gap:8px;padding:8px;border-top:1px solid #c5ccd5;background:#eef1f5;flex-wrap:wrap}.foot span:first-child{font-weight:700}
+.fs{border:1px solid #b3bcc7;border-radius:3px;padding:8px 10px 6px;margin:0 0 8px;position:relative}.fs legend{font-size:12px;padding:0 4px;color:#333}
+.op{display:flex;align-items:center;gap:6px;margin:3px 0;position:relative}.cb{width:13px;height:13px;border:1px solid #6b7684;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1}
+.cb.rd{border-radius:50%}.on .cb{background:#fff;color:#1a4fa0;font-weight:700}.on .cb.rd::after{content:"";width:7px;height:7px;border-radius:50%;background:#1a4fa0}.on{font-weight:600}
+.selx{display:inline-block;background:#fff;border:1px solid #8c96a3;padding:1px 22px 1px 6px;position:relative;min-width:110px}.selx::after{content:"▾";position:absolute;right:5px;color:#555}
+.inp{display:inline-block;background:#fff;border:1px solid #8c96a3;padding:0 6px;min-width:44px}
+.bad{position:absolute;right:-8px;top:-9px;width:20px;height:20px;border-radius:50%;background:#d6342c;color:#fff;font:700 11px/20px Figtree,sans-serif;text-align:center;z-index:2}
+.op .bad,.tgt label .bad{position:static;display:inline-block;margin-left:4px;flex:none}
+.dcap{font-size:12px;color:var(--mut);margin-top:6px}
+@media (max-width:600px){.dlg .bd{grid-template-columns:1fr}.sbtn{flex-direction:row;flex-wrap:wrap}.lay{grid-template-columns:1fr}.arr{display:none}.lb{min-height:60px}}
+</style>
+<style>
+.out{background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;padding:14px 12px;font:12.5px/1.35 Arial,Helvetica,sans-serif;overflow-x:auto}
+.out .ot{text-align:center;font-weight:700;font-size:13.5px;margin-bottom:6px}
+.out table{border-collapse:collapse;margin:0 auto;min-width:60%}.out th{font-weight:400;color:#264a60;padding:4px 10px;border-bottom:1px solid #888;text-align:center;vertical-align:bottom;background:#f3f6f8}
+.out td{padding:3px 10px;text-align:right;border-bottom:1px solid #e3e3e3;white-space:nowrap}.out td:first-child{text-align:left;color:#264a60;background:#f3f6f8}
+.out tr:last-child td{border-bottom:1px solid #888}.out td.h{background:#fff1a8;font-weight:700;outline:2px solid #e0b100;outline-offset:-2px}
+.out .of{font-size:11.5px;color:#444;margin-top:6px;text-align:left}.ocap{font-size:12px;color:var(--mut);margin-top:6px}
+.test{display:grid;grid-template-columns:170px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);font-size:15px}
+.test div{padding:8px 12px;border-bottom:1px solid var(--line)}.test div:nth-child(odd){background:var(--accbg);color:var(--acc);font-weight:600}.test div:nth-last-child(-n+2){border-bottom:0}
+@media (max-width:600px){.test{grid-template-columns:1fr}.test div:nth-child(odd){border-bottom:0;padding-bottom:2px}}
+.cm{display:grid;gap:3px;font-size:13px;max-width:460px}.cm div{padding:8px 4px;text-align:center;border-radius:4px}.cm .lab{background:none;color:var(--mut);font-weight:600}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.met div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.met small{display:block;color:var(--mut);font-size:12px}.met b{font-size:22px;font-weight:600}
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.strip span{padding:5px 10px;border-radius:999px;font-size:13px;border:1px solid var(--line);background:var(--card)}.strip .x{text-decoration:line-through;color:var(--mut)}.strip .f{background:var(--c);color:#fff;border-color:var(--c)}.strip em{color:var(--mut);font-style:normal}
+.eq{font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.map .card h3{font-size:16px;margin-bottom:6px;color:var(--c)}
+</style>
+<main id="main"></main></div>
+<script>
+const SEC=[{id:'peta',n:'Peta',c:'#444441'},{id:'prep',n:'Persiapan',c:'#5F5E5A'},{id:'b',n:'Biner',c:'#185FA5'},{id:'m',n:'Multinomial',c:'#0F6E56'},{id:'o',n:'Ordinal',c:'#534AB7'},{id:'kilat',n:'Jalur kilat',c:'#993C1D'}];
+const S={};SEC.forEach(s=>S[s.id]=[]);
+const add=(sec,title,why,blocks)=>S[sec].push({title,why,blocks});
+const ic=v=>v.startsWith('~')?['◔',v.slice(1)]:v.startsWith('#')?['▮',v.slice(1)]:['●',v];
+const D={
+ B:{y:'Y_Langganan_AI',all:['No','Y_Langganan_AI','X1_Jenis_Kelamin','~X2_Uang_Saku','X3_Rumpun_Prodi','~X4_Frekuensi_AI','X5_Tujuan_Utama','~X6_IPK','~X7_Usia'],cat:['X1_Jenis_Kelamin','X3_Rumpun_Prodi','X5_Tujuan_Utama'],num:['X2_Uang_Saku','X4_Frekuensi_AI','X6_IPK','X7_Usia']},
+ M:{y:'Y_Bidang_Pengembangan',all:['No','Y_Bidang_Pengembangan','X1_Jenis_Kelamin','~X2_Semester','X3_Rumpun_Prodi','X4_Punya_Usaha','~X5_Frekuensi_Kepanitiaan','X6_Ikut_UKM','X7_Ekskul_SMA'],cat:['X1_Jenis_Kelamin','X3_Rumpun_Prodi','X4_Punya_Usaha','X6_Ikut_UKM','X7_Ekskul_SMA'],num:['X2_Semester','X5_Frekuensi_Kepanitiaan']},
+ O:{y:'Y_Posisi_Tertinggi',all:['No','#Y_Posisi_Tertinggi','X1_Jenis_Kelamin','X2_Pengurus_SMA','X3_Tempat_Tinggal','#X4_Tingkat_LKMM','#X5_Cakupan_Tertinggi','~X6_Semester'],cat:['X1_Jenis_Kelamin','X2_Pengurus_SMA','X3_Tempat_Tinggal','X4_Tingkat_LKMM','X5_Cakupan_Tertinggi'],num:['X6_Semester']}
+};
+const strip=v=>v.replace(/^[~#]/,'');
+const rest=(k,used)=>D[k].all.filter(v=>!used.includes(strip(v)));
+const withIc=(k,arr)=>arr.map(v=>D[k].all.find(a=>strip(a)===v)||v);
+</script>
+<script>
+add('peta','Peta panduan','Panduan ini menuntun analisis tiga metode regresi logistik di SPSS dari data mentah sampai angka yang dipindah ke infografis. Tiap langkah memuat menu yang diklik, <mark>tiruan kotak dialog dengan isian bernomor</mark>, tabel output yang diharapkan dengan angka penting disorot kuning, dan kegunaan output itu dalam analisis.',[
+{t:'map',items:[
+ {c:'#185FA5',h:'Biner',p:'Faktor apa yang memengaruhi status berlangganan AI berbayar pada mahasiswa (n = 220)?'},
+ {c:'#0F6E56',h:'Multinomial',p:'Faktor apa yang memengaruhi bidang pengembangan yang paling sering diikuti mahasiswa (n = 235)?'},
+ {c:'#534AB7',h:'Ordinal',p:'Faktor apa yang memengaruhi posisi tertinggi mahasiswa di organisasi atau kepanitiaan (n = 160)?'}]},
+{t:'h',v:'Alur yang sama di ketiga metode'},
+{t:'table',head:['Tahap','Isi','Bagian infografis'],rows:[
+ ['1','Frekuensi Y, rata-rata X numerik per kategori Y','D · deskriptif dan imbalance'],
+ ['2','Crosstabs dan chi-square tiap X kategorik','D · uji independensi'],
+ ['3','Model awal semua X: uji serentak dan uji parsial','D · uji serentak, parsial'],
+ ['4','Backward: buang X tidak signifikan satu per satu','D · strip jalur eliminasi'],
+ ['5','Model akhir: estimasi, persamaan, odds ratio','D · estimasi, model, OR'],
+ ['6','Goodness of fit (plus parallel lines untuk ordinal)','D · kesesuaian model'],
+ ['7','Tabel klasifikasi dan metrik','D · confusion matrix, metrik']]},
+{t:'h',v:'Aturan kategori referensi'},
+{t:'table',head:['Metode','Referensi Y','Referensi X kategorik'],rows:[['Biner','Kode 0 (tidak berlangganan)','Kategori pertama, sama untuk semua X'],['Multinomial','Bebas, dipilih 0 (minat bakat)','Kategori terakhir'],['Ordinal','Kategori terakhir','Kategori terakhir']]},
+{t:'trap',v:'<b>Angka harapan</b> dihitung ulang di luar SPSS dengan metode yang sama. Selisih di digit ketiga di belakang koma itu wajar. Hosmer-Lemeshow dan Test of Parallel Lines bisa bergeser sedikit lebih jauh karena cara SPSS mengelompokkan data. Patokannya: keputusan uji harus sama. Tampilan desimal di tiruan output mengikuti SPSS bahasa Inggris (titik, tanpa nol depan seperti <code>.000</code>).'},
+{t:'p',v:'Cara pakai: pilih metode di tab atas, ikuti langkah di panel kiri, klik <b>Tandai selesai lalu lanjut</b>. Progres tersimpan di browser ini.'}
+]);
+
+add('prep','Import data Excel','Data di ketiga file Excel dimulai dari sel B2 dengan nama kolom di baris 2, jadi range harus diisi manual supaya SPSS tidak membaca kolom A dan baris 1 yang kosong.',[
+{t:'menu',v:['File','Import Data','Excel...']},
+{t:'dlg',title:'Read Excel File',groups:[{legend:'',items:[{lab:'Worksheet:',sel:'Data [B2:J222]',n:1},{lab:'Range:',inp:'B2:J222',n:2},{c:'Read variable names from first row of data',on:1,n:3},{c:'Percentage of values that determine data type: 95',on:0},{c:'Ignore hidden rows and columns',on:1}]}],foot:['OK','Paste','Reset','Cancel','Help']},
+{t:'notes',v:['Pilih sheet <code>Data</code>, bukan Keterangan Variabel.','Range per file ada di tabel di bawah.','Wajib dicentang supaya nama kolom jadi nama variabel.']},
+{t:'table',head:['File','Range'],rows:[['Data_Dummy_Regresi_Logistik_Biner.xlsx','B2:J222'],['Data_Dummy_Regresi_Logistik_Multinomial_rev.xlsx','B2:J237'],['Data_Dummy_Regresi_Logistik_Ordinal_rev.xlsx','B2:I162']]},
+{t:'use',v:'<b>Cek cepat:</b> di Data View jumlah baris harus 220, 235, dan 160. Kalau ada baris kosong di bawah, range terlalu panjang.'}
+]);
+add('prep','Atur Variable View','Label kategori membuat output langsung terbaca, dan Measure yang tepat mencegah SPSS menolak variabel di dialog tertentu. Ordinal (PLUM) misalnya menuntut Y bertipe Ordinal.',[
+{t:'h',v:'Contoh pengisian (dataset Ordinal)'},
+{t:'out',title:'Variable View',head:['Name','Type','Decimals','Values','Measure'],rows:[['Y_Posisi_Tertinggi','Numeric','0','!{0, Belum pernah}...','!Ordinal'],['X1_Jenis_Kelamin','Numeric','0','{0, Perempuan}...','Nominal'],['X2_Pengurus_SMA','Numeric','0','{0, Ya}...','Nominal'],['X3_Tempat_Tinggal','Numeric','0','{0, Rumah}...','Nominal'],['X4_Tingkat_LKMM','Numeric','0','{0, Pra-TD}...','Ordinal'],['X5_Cakupan_Tertinggi','Numeric','0','{0, Prodi}...','Ordinal'],['X6_Semester','Numeric','0','None','!Scale']]},
+{t:'table',head:['Jenis variabel','Measure'],rows:[['Y biner dan Y multinomial','Nominal'],['Y ordinal','Ordinal'],['X kategorik tanpa urutan','Nominal'],['X berjenjang (LKMM, Cakupan)','Ordinal'],['X numerik (uang saku, frekuensi, IPK, usia, semester)','Scale'],['No','Biarkan, jangan masuk analisis']]},
+{t:'p',v:'Isi kolom <b>Values</b> dari sheet Keterangan Variabel: klik sel Values, ketik Value dan Label, klik Add. Ingat di file revisi, kode X4 dan X6 Multinomial serta X2 Ordinal sudah dibalik (0 = ya, 1 = tidak).'},
+{t:'use',v:'<b>Dipakai untuk:</b> semua tabel output menampilkan nama kategori, jadi kalimat interpretasi OR bisa langsung disalin tanpa membuka kode.'}
+]);
+</script>
+<script>
+function stepsCommon(sec,k,o){
+ const d=D[k];
+ add(sec,'Frekuensi Y dan cek imbalance','Sebelum memodelkan, lihat dulu sebaran kategori Y. Kelas yang jauh lebih sedikit membuat model condong ke kelas mayoritas, jadi <mark>imbalance ratio</mark> dihitung di sini.',[
+ {t:'menu',v:['Analyze','Descriptive Statistics','Frequencies...']},
+ {t:'dlg',title:'Frequencies',vars:rest(k,[d.y]),tg:[{lab:'Variable(s):',items:withIc(k,[d.y]),n:1,big:1}],side:[['Statistics...'],['Charts...',2],['Format...'],['Style...'],['Bootstrap...']],after:[{c:'Display frequency tables',on:1}]},
+ {t:'dlg',title:'Frequencies: Charts',groups:[{legend:'Chart Type',items:[{r:'None'},{r:'Bar charts',on:1,n:2},{r:'Pie charts'},{r:'Histograms'}]},{legend:'Chart Values',items:[{r:'Frequencies'},{r:'Percentages',on:1}]}],foot:['Continue','Cancel','Help']},
+ {t:'notes',v:['Masukkan Y saja.','Bar chart untuk visual distribusi Y di infografis.']},
+ {t:'out',title:d.y,head:['','Frequency','Percent','Valid Percent','Cumulative Percent'],rows:o.freq,cap:'Tabel frekuensi Y'},
+ {t:'met',v:o.imb},
+ {t:'use',v:o.imbUse}]);
+ add(sec,'Rata-rata X numerik per kategori Y','Variabel numerik tidak masuk uji chi-square. Gambaran awalnya cukup rata-rata dan simpangan baku per kategori Y, yang nanti jadi tabel mini di panel deskriptif.',[
+ {t:'menu',v:['Analyze','Compare Means','Means...']},
+ {t:'dlg',title:'Means',vars:rest(k,[...d.num,d.y]),tg:[{lab:'Dependent List:',items:withIc(k,d.num),n:1,big:1},{lab:'Layer 1 of 1 — Independent List:',items:withIc(k,[d.y]),n:2}],side:[['Options...',3],['Style...'],['Bootstrap...']]},
+ {t:'notes',v:['Semua X numerik.','Y sebagai pengelompok.','Di Options, Cell Statistics cukup Mean, Number of Cases, dan Std. Deviation.']},
+ {t:'out',title:'Report',head:o.meanHead,rows:o.means,cap:'Angka harapan: rata-rata (simpangan baku) per kategori Y'},
+ {t:'use',v:o.meanUse}]);
+ add(sec,'Uji independensi (Crosstabs)','Uji chi-square menunjukkan apakah tiap X kategorik berhubungan dengan Y sebelum dimodelkan bersama. Syaratnya, <mark>sel dengan expected count di bawah 5 tidak lebih dari 20%</mark>.',[
+ {t:'menu',v:['Analyze','Descriptive Statistics','Crosstabs...']},
+ {t:'dlg',title:'Crosstabs',vars:rest(k,[...d.cat,d.y]),tg:[{lab:'Row(s):',items:withIc(k,d.cat),n:1,big:1},{lab:'Column(s):',items:withIc(k,[d.y]),n:2}],side:[['Exact...'],['Statistics...',3],['Cells...',4],['Format...'],['Style...']],after:[{c:'Display clustered bar charts'},{c:'Suppress tables'}]},
+ {t:'dlg',title:'Crosstabs: Statistics',groups:[{legend:'',items:[{c:'Chi-square',on:1,n:3},{c:'Correlations'}]},{legend:'Nominal',items:[{c:'Contingency coefficient'},{c:'Phi and Cramer\'s V'}]}],foot:['Continue','Cancel','Help']},
+ {t:'dlg',title:'Crosstabs: Cell Display',groups:[{legend:'Counts',items:[{c:'Observed',on:1},{c:'Expected',on:1,n:4}]},{legend:'Percentages',items:[{c:'Row',on:1,n:4},{c:'Column'},{c:'Total'}]}],foot:['Continue','Cancel','Help']},
+ {t:'notes',v:['Semua X kategorik di Row.','Y di Column.','Centang Chi-square.','Expected untuk cek syarat, Row % untuk stacked bar di infografis.']},
+ {t:'out',title:'Chi-Square Tests — '+o.chiEx.v,head:['','Value','df','Asymptotic Significance (2-sided)'],rows:o.chiEx.rows,foot:o.chiEx.foot,cap:'Contoh satu variabel. SPSS mengeluarkan tabel serupa untuk tiap X.'},
+ {t:'h',v:'Rekap angka harapan semua X kategorik'},
+ {t:'table',head:['Variabel','Pearson χ²','df','Sig.','Sel E < 5','Keputusan'],rows:o.chi},
+ {t:'test',v:o.chiTest},
+ {t:'use',v:'<b>Dipakai untuk:</b> label p di samping stacked bar panel D1. Persen baris dari tabel crosstab jadi isi stacked bar. Variabel yang independen tetap ikut model awal; backward yang memutuskan.'}]);
+}
+</script>
+<script>
+/* ===== BINER ===== */
+stepsCommon('b','B',{
+ freq:[['Valid  0 Tidak berlangganan','136','61.8','61.8','61.8'],['1 Berlangganan','84','38.2','38.2','100.0'],['Total','220','100.0','100.0','']],
+ imb:[['Kelas mayoritas','136'],['Kelas minoritas','84'],['Imbalance ratio','1,62'],['Baseline akurasi','61,8%']],
+ imbUse:'<b>Dipakai untuk:</b> IR 1,62 tergolong ringan, jadi tidak perlu SMOTE atau balancing. Persen kelas mayoritas (61,8%) jadi patokan: akurasi model harus di atasnya supaya berguna.',
+ meanHead:['Y_Langganan_AI','X2_Uang_Saku','X4_Frekuensi_AI','X6_IPK','X7_Usia'],
+ means:[['0 Tidak · Mean','!13.20','!4.68','3.42','20.41'],['Std. Deviation','4.48','2.32','.26','1.36'],['1 Berlangganan · Mean','!16.43','!6.30','3.42','20.39'],['Std. Deviation','6.13','3.48','.27','1.36']],
+ meanUse:'<b>Dipakai untuk:</b> uang saku dan frekuensi pemakaian AI lebih tinggi di kelompok berlangganan; IPK dan usia nyaris sama sehingga diduga tidak berpengaruh. Dugaan ini dicek di model.',
+ chiEx:{v:'X5_Tujuan_Utama * Y',rows:[['Pearson Chi-Square','!15.317','2','!.000'],['Likelihood Ratio','15.136','2','.001'],['N of Valid Cases','220','','']],foot:'a. 0 cells (0.0%) have expected count less than 5. The minimum expected count is 11.07.'},
+ chi:[['X1 Jenis kelamin','0,405','1','0,524','0%','Independen'],['X3 Rumpun prodi','0,001','1','0,977','0%','Independen'],['X5 Tujuan utama','15,317','2','0,0005','0%','Ada hubungan']],
+ chiTest:[['Hipotesis','H0: X5 dan status berlangganan saling bebas<br>H1: X5 dan status berlangganan tidak saling bebas'],['Taraf signifikansi','α = 0,05'],['Statistik uji','χ² = Σ(O − E)²/E = 15,317; df = (3 − 1)(2 − 1) = 2'],['Daerah penolakan','Tolak H0 jika χ² > χ²(0,05; 2) = 5,991 atau Sig. < 0,05'],['Keputusan','15,317 > 5,991 dan Sig. 0,0005 < 0,05, tolak H0'],['Kesimpulan','Tujuan utama pemakaian AI berhubungan dengan status berlangganan']]
+});
+add('b','Dialog Binary Logistic','Semua X masuk dulu, lalu SPSS membuang X yang tidak signifikan satu per satu dengan <mark>Backward: LR</mark>. Referensi X kategorik diubah ke kategori pertama sesuai aturan.',[
+ {t:'menu',v:['Analyze','Regression','Binary Logistic...']},
+ {t:'dlg',title:'Logistic Regression',vars:['No'],tg:[{lab:'Dependent:',items:['Y_Langganan_AI'],n:1},{lab:'Block 1 of 1 — Covariates:',items:withIc('B',['X1_Jenis_Kelamin','X2_Uang_Saku','X3_Rumpun_Prodi','X4_Frekuensi_AI','X5_Tujuan_Utama','X6_IPK','X7_Usia']),n:2,big:1},{lab:'Method:',sel:'Backward: LR',n:3}],side:[['Categorical...',4],['Save...',5],['Options...',6],['Style...'],['Bootstrap...']]},
+ {t:'dlg',title:'Logistic Regression: Define Categorical Variables',vars:['X2_Uang_Saku','X4_Frekuensi_AI','X6_IPK','X7_Usia'],tg:[{lab:'Categorical Covariates:',items:['X1_Jenis_Kelamin(Indicator(first))','X3_Rumpun_Prodi(Indicator(first))','X5_Tujuan_Utama(Indicator(first))'],n:4,big:1}],groups:[{legend:'Change Contrast',items:[{lab:'Contrast:',sel:'Indicator'},{r:'Last'},{r:'First',on:1,n:4},{lab:'',btn:'Change'}]}],foot:['Continue','Cancel','Help']},
+ {t:'dlg',title:'Logistic Regression: Save',groups:[{legend:'Predicted Values',items:[{c:'Probabilities',on:1,n:5},{c:'Group membership',on:1}]},{legend:'Residuals',items:[{c:'Unstandardized'},{c:'Standardized'}]}],foot:['Continue','Cancel','Help']},
+ {t:'dlg',title:'Logistic Regression: Options',groups:[{legend:'Statistics and Plots',items:[{c:'Classification plots'},{c:'Hosmer-Lemeshow goodness-of-fit',on:1,n:6},{c:'Casewise listing of residuals'},{c:'CI for exp(B): 95 %',on:1,n:6}]},{legend:'Display',items:[{r:'At each step',on:1},{r:'At last step'}]},{legend:'Probability for Stepwise',items:[{lab:'Entry:',inp:'.05'},{lab:'Removal:',inp:'.10'}]},{legend:'',items:[{lab:'Classification cutoff:',inp:'.5'}]}],foot:['Continue','Cancel','Help']},
+ {t:'notes',v:['Y_Langganan_AI (0/1). SPSS memodelkan P(Y = 1).','Semua X1 sampai X7.','Backward: LR membuang X berdasarkan uji likelihood ratio.','X1, X3, X5 dijadikan kategorik. Klik tiap variabel, pilih First, klik <b>Change</b>, sampai tertulis Indicator(first).','Probabilities menyimpan peluang prediksi (kolom PRE_1) untuk kurva ROC.','Hosmer-Lemeshow untuk uji kesesuaian, CI untuk interval OR.']},
+ {t:'trap',v:'<b>Jebakan:</b> kalau lupa klik <b>Change</b>, referensi tetap Last dan semua OR kategorik terbalik arahnya. Cek di tabel Categorical Variables Codings: baris referensi harus berkode 0 semua.'}
+]);
+add('b','Output model awal: uji serentak dan parsial','Step 1 adalah model dengan semua X. Dua tabel dibaca di sini: Omnibus Tests untuk <mark>uji serentak</mark> dan Variables in the Equation untuk <mark>uji parsial Wald</mark>.',[
+ {t:'out',title:'Categorical Variables Codings',head:['','','Frequency','Parameter coding (1)','(2)'],rows:[['X5_Tujuan_Utama','1 Akademik','129','!.000','!.000'],['','2 Projek/lomba/kerja','62','1.000','.000'],['','3 Hiburan/kreatif','29','.000','1.000'],['X3_Rumpun_Prodi','0 Saintek','160','!.000',''],['','1 Soshum','60','1.000',''],['X1_Jenis_Kelamin','0 Perempuan','125','!.000',''],['','1 Laki-laki','95','1.000','']],cap:'Baris referensi (kategori pertama) harus berkode 0 semua'},
+ {t:'out',title:'Block 0 — Classification Table',head:['Observed','Predicted 0','Predicted 1','Percentage Correct'],rows:[['0','136','0','100.0'],['1','84','0','.0'],['Overall Percentage','','','!61.8']],cap:'Model tanpa prediktor, jadi baseline akurasi'},
+ {t:'out',title:'Omnibus Tests of Model Coefficients',head:['','','Chi-square','df','Sig.'],rows:[['Step 1','Step','49.857','8','.000'],['','Block','49.857','8','.000'],['','Model','!49.857','!8','!.000']]},
+ {t:'test',v:[['Hipotesis','H0: β1 = β2 = … = β8 = 0<br>H1: minimal ada satu βj ≠ 0'],['Taraf signifikansi','α = 0,05'],['Statistik uji','G = −2(ln L0 − ln Lp) = 292,577 − 242,719 = 49,857'],['Daerah penolakan','Tolak H0 jika G > χ²(0,05; 8) = 15,507 atau Sig. < 0,05'],['Keputusan','49,857 > 15,507, tolak H0'],['Kesimpulan','Minimal satu variabel berpengaruh terhadap status berlangganan']]},
+ {t:'out',title:'Variables in the Equation — Step 1',head:['','B','S.E.','Wald','df','Sig.','Exp(B)'],rows:[['X1_Jenis_Kelamin(1)','-.101','.327','.095','1','!.758','.904'],['X2_Uang_Saku','.145','.031','21.690','1','.000','1.156'],['X3_Rumpun_Prodi(1)','-.177','.367','.233','1','!.629','.837'],['X4_Frekuensi_AI','.192','.063','9.309','1','.002','1.212'],['X5_Tujuan_Utama','','','10.601','2','.005',''],['X5_Tujuan_Utama(1)','1.194','.369','10.467','1','.001','3.299'],['X5_Tujuan_Utama(2)','.664','.494','1.805','1','.179','1.942'],['X6_IPK','-.305','.601','.257','1','!.612','.737'],['X7_Usia','-.040','.119','.113','1','!.737','.961'],['Constant','-2.145','2.971','.521','1','.470','.117']],cap:'Yang disorot: X yang tidak signifikan, kandidat dibuang'},
+ {t:'test',v:[['Hipotesis','H0: βj = 0 (Xj tidak berpengaruh)<br>H1: βj ≠ 0 (Xj berpengaruh)'],['Taraf signifikansi','α = 0,05'],['Statistik uji','W = (β̂j / SE)², contoh X2: (0,145/0,031)² = 21,690'],['Daerah penolakan','Tolak H0 jika W > χ²(0,05; 1) = 3,841 atau Sig. < 0,05'],['Keputusan','Signifikan: X2, X4, X5. Tidak signifikan: X1, X3, X6, X7'],['Kesimpulan','Empat variabel belum terbukti berpengaruh dan menjadi kandidat dikeluarkan']]},
+ {t:'use',v:'<b>Dipakai untuk:</b> pita uji serentak model awal dan dasar backward. Di infografis cukup satu baris "Model awal: G = 49,86; df 8; p < 0,001".'}
+]);
+add('b','Backward: jalur eliminasi','SPSS membuang satu variabel per step, yang paling tidak signifikan dulu, sampai semua yang tersisa signifikan. Urutan ini menjadi <mark>strip jalur eliminasi</mark> di infografis.',[
+ {t:'out',title:'Model if Term Removed (ringkasan per step)',head:['Step','Variable dibuang','Change in -2 Log Likelihood','df','Sig. of the Change'],rows:[['Step 2','X1_Jenis_Kelamin','.095','1','!.758'],['Step 3','X7_Usia','.138','1','!.710'],['Step 4','X3_Rumpun_Prodi','.256','1','!.613'],['Step 5','X6_IPK','.280','1','!.597']],cap:'Di SPSS tiap step punya tabel Model if Term Removed sendiri; ini rangkumannya'},
+ {t:'out',title:'Model Summary per step',head:['Step','-2 Log likelihood','Cox & Snell R Square','Nagelkerke R Square'],rows:[['1','242.719','.203','.276'],['2','242.814','.203','.276'],['3','242.952','.202','.275'],['4','243.208','.201','.274'],['5','!243.488','!.200','!.272']]},
+ {t:'strip',v:[['Model awal (7 X)'],['X1 p 0,758','x'],['X7 p 0,710','x'],['X3 p 0,613','x'],['X6 p 0,597','x'],['Model akhir: X2, X4, X5','f']]},
+ {t:'use',v:'<b>Dipakai untuk:</b> strip pil di atas tabel estimasi. -2LL hampir tidak naik setelah empat variabel dibuang, tanda variabel itu memang tidak menambah informasi.'}
+]);
+add('b','Model akhir: estimasi dan odds ratio','Step 5 adalah model akhir. Tabel Variables in the Equation di step ini memberi <mark>estimasi parameter, uji parsial, dan odds ratio</mark> sekaligus.',[
+ {t:'out',title:'Omnibus Tests of Model Coefficients — Step 5',head:['','Chi-square','df','Sig.'],rows:[['Step','-.280','1','.597'],['Block','49.089','4','.000'],['Model','!49.089','!4','!.000']],foot:'Nilai negatif di baris Step wajar: itu perubahan karena variabel dibuang.'},
+ {t:'out',title:'Variables in the Equation — Step 5',head:['','B','S.E.','Wald','df','Sig.','Exp(B)','95% C.I. Lower','Upper'],rows:[['X2_Uang_Saku','!.143','.031','21.128','1','!.000','!1.154','1.085','1.226'],['X4_Frekuensi_AI','!.193','.062','9.662','1','!.002','!1.213','1.074','1.370'],['X5_Tujuan_Utama','','','10.249','2','.006','','',''],['X5_Tujuan_Utama(1)','!1.167','.366','10.174','1','!.001','!3.213','1.568','6.584'],['X5_Tujuan_Utama(2)','.596','.474','1.583','1','.208','1.814','.717','4.590'],['Constant','!-4.045','.649','38.796','1','.000','.018','','']]},
+ {t:'h',v:'Model akhir'},{t:'eq',v:'logit(p) = −4,045 + 0,143 X2 + 0,193 X4 + 1,167 X5(2) + 0,596 X5(3)'},
+ {t:'table',head:['Variabel','OR','Interpretasi (variabel lain konstan)'],rows:[['X2 Uang saku','1,154','Tiap tambahan Rp100 ribu uang saku per bulan, odds berlangganan naik 15,4%'],['X4 Frekuensi AI','1,213','Tiap tambahan 1 kali pemakaian per hari, odds berlangganan naik 21,3%'],['X5 Projek/lomba/kerja','3,213','Odds berlangganan 3,21 kali odds mahasiswa yang memakai AI untuk akademik'],['X5 Hiburan/kreatif','1,814','Tidak signifikan (CI melewati 1), tidak diinterpretasikan']]},
+ {t:'trap',v:'<b>Jebakan:</b> X5(1) di SPSS bukan kode 1. Dengan referensi First, X5(1) = kategori kedua (projek/lomba/kerja) dan X5(2) = kategori ketiga. X5(2) tetap di model karena X5 secara keseluruhan signifikan (Wald 10,249; Sig. 0,006).'},
+ {t:'use',v:'<b>Dipakai untuk:</b> tabel estimasi, kotak persamaan, dan forest plot OR + CI di infografis. Model Summary step 5: Nagelkerke R² 0,272.'}
+]);
+add('b','Uji kesesuaian Hosmer-Lemeshow','Uji ini membandingkan jumlah kejadian yang teramati dengan yang diprediksi model di sepuluh kelompok peluang. <mark>Sig. besar berarti model sesuai</mark>.',[
+ {t:'out',title:'Hosmer and Lemeshow Test',head:['Step','Chi-square','df','Sig.'],rows:[['5','!≈ 9.44','!8','!≈ .31']],foot:'Nilai bisa bergeser sedikit karena SPSS memecah nilai kembar dengan caranya sendiri.'},
+ {t:'test',v:[['Hipotesis','H0: model sesuai dengan data<br>H1: model tidak sesuai dengan data'],['Taraf signifikansi','α = 0,05'],['Statistik uji','Ĉ ≈ 9,44 dengan df = 8'],['Daerah penolakan','Tolak H0 jika Ĉ > χ²(0,05; 8) = 15,507 atau Sig. < 0,05'],['Keputusan','Sig. ≈ 0,31 > 0,05, gagal tolak H0'],['Kesimpulan','Model akhir sesuai dengan data']]},
+ {t:'use',v:'<b>Dipakai untuk:</b> kartu GOF di infografis. Tabel Contingency di bawahnya (observed vs expected per kelompok) bisa jadi grafik batang kecil kalau ada tempat.'}
+]);
+add('b','Ketepatan klasifikasi','Tabel klasifikasi step 5 dengan cutoff 0,5 jadi dasar confusion matrix. Metrik dihitung dengan <mark>berlangganan sebagai kelas positif</mark>.',[
+ {t:'out',title:'Classification Table — Step 5',head:['Observed','Predicted 0','Predicted 1','Percentage Correct'],rows:[['0 Tidak','!116','20','85.3'],['1 Berlangganan','38','!46','54.8'],['Overall Percentage','','','!73.6']],foot:'a. The cut value is .500'},
+ {t:'cm',lab:['0','1'],m:[[116,20],[38,46]]},
+ {t:'met',v:[['Akurasi','73,6%'],['Sensitivitas','54,8%'],['Spesifisitas','85,3%'],['Presisi','69,7%'],['F1','0,613']]},
+ {t:'table',head:['Metrik','Rumus','Hitung'],rows:[['Akurasi','(TP + TN)/n','(46 + 116)/220'],['Sensitivitas','TP/(TP + FN)','46/84'],['Spesifisitas','TN/(TN + FP)','116/136'],['Presisi','TP/(TP + FP)','46/66'],['F1','2PR/(P + R)','2(0,697)(0,548)/(0,697 + 0,548)']]},
+ {t:'use',v:'<b>Dipakai untuk:</b> panel D5. Akurasi 73,6% di atas baseline 61,8%. Model lebih jago mengenali yang tidak berlangganan; hampir separuh pelanggan masih tertebak "tidak", jadi poin pembahasan.'}
+]);
+add('b','Kurva ROC dan AUC','AUC mengukur kemampuan model membedakan pelanggan dan bukan pelanggan di semua threshold, tidak terpaku pada cutoff 0,5.',[
+ {t:'menu',v:['Analyze','Classification','ROC Curve...']},
+ {t:'dlg',title:'ROC Curve',vars:['Y_Langganan_AI','X2_Uang_Saku','X4_Frekuensi_AI','PGR_1'],tg:[{lab:'Test Variable:',items:['PRE_1 Predicted probability'],n:1},{lab:'State Variable:',items:['Y_Langganan_AI'],n:2},{lab:'Value of State Variable:',inp:'1',n:2}],groups:[{legend:'Display',items:[{c:'ROC Curve',on:1},{c:'With diagonal reference line',on:1},{c:'Standard error and confidence interval',on:1,n:3},{c:'Coordinate points of the ROC Curve'}]}]},
+ {t:'notes',v:['Kolom PRE_1 hasil Save di dialog Binary Logistic. Kalau model dijalankan berkali-kali, pakai PRE_ dengan nomor terbesar.','Kelas positif = 1 (berlangganan).','Untuk melaporkan selang kepercayaan AUC.']},
+ {t:'out',title:'Area Under the Curve',head:['Area','Std. Error','Asymptotic Sig.','95% CI Lower','Upper'],rows:[['!.772','≈ .033','.000','≈ .71','≈ .84']],cap:'Di SPSS 29 menu bisa bernama ROC Analysis'},
+ {t:'use',v:'<b>Dipakai untuk:</b> kurva ROC kecil di panel D5. AUC 0,772 masuk kategori cukup (0,7 sampai 0,8) menurut materi Evaluasi Model.'}
+]);
+</script>
+<script>
+/* ===== MULTINOMIAL ===== */
+stepsCommon('m','M',{
+ freq:[['Valid  0 Minat bakat','55','23.4','23.4','23.4'],['1 Manajerial','73','31.1','31.1','54.5'],['2 Keilmiahan','45','19.1','19.1','73.6'],['3 Kewirausahaan','62','26.4','26.4','100.0'],['Total','235','100.0','100.0','']],
+ imb:[['Kelas terbesar','73'],['Kelas terkecil','45'],['Imbalance ratio','1,62'],['Baseline akurasi','31,1%']],
+ imbUse:'<b>Dipakai untuk:</b> rasio 1,62 tergolong ringan, tidak perlu balancing. Baseline akurasi (tebak kelas terbanyak) 31,1%.',
+ meanHead:['Y_Bidang_Pengembangan','X2_Semester','X5_Frekuensi_Kepanitiaan'],
+ means:[['0 Minat bakat','4.44 (1.91)','1.71 (1.56)'],['1 Manajerial','4.92 (2.03)','!3.48 (1.96)'],['2 Keilmiahan','!5.18 (2.06)','1.71 (1.41)'],['3 Kewirausahaan','4.24 (1.78)','2.06 (1.79)']],
+ meanUse:'<b>Dipakai untuk:</b> yang paling sering ikut bidang manajerial rata-rata ikut kepanitiaan paling banyak; yang di keilmiahan cenderung semester lebih tinggi.',
+ chiEx:{v:'X7_Ekskul_SMA * Y',rows:[['Pearson Chi-Square','!88.685','9','!.000'],['Likelihood Ratio','84.401','9','.000'],['N of Valid Cases','235','','']],foot:'a. 0 cells (0.0%) have expected count less than 5. The minimum expected count is 8.23.'},
+ chi:[['X1 Jenis kelamin','2,762','3','0,430','0%','Independen'],['X3 Rumpun prodi','28,134','3','< 0,001','0%','Ada hubungan'],['X4 Punya usaha','31,883','3','< 0,001','0%','Ada hubungan'],['X6 Ikut UKM','12,404','3','0,006','0%','Ada hubungan'],['X7 Ekskul SMA','88,685','9','< 0,001','0%','Ada hubungan']],
+ chiTest:[['Hipotesis','H0: X7 dan bidang pengembangan saling bebas<br>H1: X7 dan bidang pengembangan tidak saling bebas'],['Taraf signifikansi','α = 0,05'],['Statistik uji','χ² = 88,685; df = (4 − 1)(4 − 1) = 9'],['Daerah penolakan','Tolak H0 jika χ² > χ²(0,05; 9) = 16,919 atau Sig. < 0,05'],['Keputusan','88,685 > 16,919, tolak H0'],['Kesimpulan','Ekstrakurikuler SMA berhubungan dengan bidang pengembangan di kampus']]
+});
+add('m','Dialog Multinomial Logistic','Model awal memakai semua X dengan <mark>Main effects</mark>. Referensi Y diatur ke kode 0 (minat bakat); X kategorik masuk Factor sehingga SPSS otomatis memakai kategori terakhir sebagai referensi.',[
+ {t:'menu',v:['Analyze','Regression','Multinomial Logistic...']},
+ {t:'dlg',title:'Multinomial Logistic Regression',vars:['No'],tg:[{lab:'Dependent:',items:['Y_Bidang_Pengembangan(Custom)'],n:1},{lab:'Factor(s):',items:['X1_Jenis_Kelamin','X3_Rumpun_Prodi','X4_Punya_Usaha','X6_Ikut_UKM','X7_Ekskul_SMA'],n:2,big:1},{lab:'Covariate(s):',items:withIc('M',['X2_Semester','X5_Frekuensi_Kepanitiaan']),n:3}],side:[['Reference Category...',1],['Model...'],['Statistics...',4],['Criteria...'],['Options...'],['Save...',5],['Bootstrap...']]},
+ {t:'dlg',title:'Multinomial Logistic Regression: Reference Category',groups:[{legend:'Reference Category',items:[{r:'First Category'},{r:'Last Category'},{r:'Custom',on:1,n:1},{lab:'Value:',inp:'0',n:1}]},{legend:'Category Order',items:[{r:'Ascending',on:1},{r:'Descending'}]}],foot:['Continue','Cancel','Help']},
+ {t:'dlg',title:'Multinomial Logistic Regression: Statistics',groups:[{legend:'Model',items:[{c:'Case processing summary',on:1},{c:'Pseudo R-square',on:1,n:4},{c:'Step summary',on:1},{c:'Model fitting information',on:1,n:4},{c:'Information criteria',on:1},{c:'Cell probabilities'},{c:'Classification table',on:1,n:4},{c:'Goodness-of-fit',on:1,n:4}]},{legend:'Parameters',items:[{c:'Estimates',on:1,n:4},{c:'Likelihood ratio tests',on:1,n:4},{lab:'Confidence Interval (%):',inp:'95'}]}],foot:['Continue','Cancel','Help']},
+ {t:'dlg',title:'Multinomial Logistic Regression: Save',groups:[{legend:'Saved Variables',items:[{c:'Estimated response probabilities'},{c:'Predicted category',on:1,n:5},{c:'Predicted category probability'},{c:'Actual category probability'}]}],foot:['Continue','Cancel','Help']},
+ {t:'notes',v:['Klik Reference Category, pilih Custom dan isi 0 (minat bakat).','Semua X kategorik ke Factor. Referensinya otomatis kategori terakhir.','X numerik ke Covariate.','Centang yang bertanda; Likelihood ratio tests adalah uji parsial per variabel.','Predicted category untuk cek klasifikasi.']},
+ {t:'trap',v:'<b>Wajar muncul:</b> warning "There are … cells (…%) with zero frequencies". Penyebabnya kovariat numerik yang membuat banyak kombinasi nilai. Tidak perlu diperbaiki, tapi uji goodness of fit dibaca hati-hati.'}
+]);
+add('m','Output model awal: uji serentak dan parsial','Di multinomial satu variabel punya tiga koefisien (satu per logit), jadi keputusan masuk atau keluar model memakai <mark>Likelihood Ratio Tests</mark>, bukan Wald satu per satu.',[
+ {t:'out',title:'Model Fitting Information',head:['Model','-2 Log Likelihood','Chi-Square','df','Sig.'],rows:[['Intercept Only','644.427','','',''],['Final','459.037','!185.390','!27','!.000']]},
+ {t:'test',v:[['Hipotesis','H0: semua koefisien slope di ketiga logit = 0<br>H1: minimal ada satu koefisien ≠ 0'],['Taraf signifikansi','α = 0,05'],['Statistik uji','G = 644,427 − 459,037 = 185,390; df = 27'],['Daerah penolakan','Tolak H0 jika G > χ²(0,05; 27) = 40,113 atau Sig. < 0,05'],['Keputusan','185,390 > 40,113, tolak H0'],['Kesimpulan','Minimal satu variabel memengaruhi pilihan bidang pengembangan']]},
+ {t:'out',title:'Likelihood Ratio Tests',head:['Effect','-2 Log Likelihood of Reduced Model','Chi-Square','df','Sig.'],rows:[['Intercept','459.037','.000','0',''],['X2_Semester','474.222','15.186','3','.002'],['X5_Frekuensi_Kepanitiaan','485.359','26.322','3','.000'],['X1_Jenis_Kelamin','463.157','4.120','3','!.249'],['X3_Rumpun_Prodi','479.103','20.066','3','.000'],['X4_Punya_Usaha','481.517','22.480','3','.000'],['X6_Ikut_UKM','463.092','4.056','3','!.256'],['X7_Ekskul_SMA','540.068','81.031','9','.000']]},
+ {t:'test',v:[['Hipotesis','H0: semua koefisien Xr di ketiga logit = 0<br>H1: minimal satu koefisien Xr ≠ 0'],['Taraf signifikansi','α = 0,05'],['Statistik uji','G = −2LL model tanpa Xr − (−2LL model penuh), contoh X1: 463,157 − 459,037 = 4,120; df = 3'],['Daerah penolakan','Tolak H0 jika G > χ²(0,05; 3) = 7,815 (df 9: 16,919) atau Sig. < 0,05'],['Keputusan','Signifikan: X2, X3, X4, X5, X7. Tidak signifikan: X1, X6'],['Kesimpulan','Jenis kelamin dan keikutsertaan UKM belum terbukti berpengaruh']]},
+ {t:'use',v:'<b>Dipakai untuk:</b> pita uji serentak model awal dan dasar backward.'}
+]);
+add('m','Backward elimination','Ulangi dialog yang sama, tapi model diganti ke <mark>Custom/Stepwise</mark> dengan metode Backward elimination. Hasilnya sama dengan membuang X1 dan X6 secara manual.',[
+ {t:'dlg',title:'Multinomial Logistic Regression: Model',groups:[{legend:'Specify Model',items:[{r:'Main effects'},{r:'Full factorial'},{r:'Custom/Stepwise',on:1,n:1}]},{legend:'Stepwise Terms',items:[{lab:'',lst:['X1_Jenis_Kelamin','X2_Semester','X3_Rumpun_Prodi','X4_Punya_Usaha','X5_Frekuensi_Kepanitiaan','X6_Ikut_UKM','X7_Ekskul_SMA'],n:2},{lab:'Stepwise Method:',sel:'Backward elimination',n:3}]},{legend:'',items:[{c:'Include intercept in model',on:1}]}],foot:['Continue','Cancel','Help']},
+ {t:'notes',v:['Pilih Custom/Stepwise.','Pindahkan semua variabel ke kotak Stepwise Terms; kotak Forced Entry Terms dikosongkan.','Backward elimination.']},
+ {t:'out',title:'Step Summary',head:['Model','Action','Effect(s)','-2 Log Likelihood','Chi-Square','df','Sig.'],rows:[['0','Entered','<all>','459.037','','',''],['1','Removed','X6_Ikut_UKM','463.092','4.056','3','!.256'],['2','Removed','X1_Jenis_Kelamin','!467.123','4.031','3','!.258']]},
+ {t:'strip',v:[['Model awal (7 X)'],['X6 p 0,256','x'],['X1 p 0,258','x'],['Model akhir: X2, X3, X4, X5, X7','f']]},
+ {t:'trap',v:'<b>Kalau dialog Stepwise terasa ribet:</b> jalankan ulang langkah dialog tanpa X6, lalu tanpa X1. Angka model akhirnya sama.'}
+]);
+add('m','Model akhir: fit, GOF, pseudo R²','Setelah dua variabel dibuang, cek lagi apakah model tetap signifikan dan <mark>sesuai dengan data</mark>.',[
+ {t:'out',title:'Model Fitting Information',head:['Model','-2 Log Likelihood','Chi-Square','df','Sig.'],rows:[['Intercept Only','644.427','','',''],['Final','467.123','!177.304','!21','!.000']]},
+ {t:'out',title:'Goodness-of-Fit',head:['','Chi-Square','df','Sig.'],rows:[['Pearson','468.928','477','!≈ .60'],['Deviance','352.034','477','!≈ 1.000']]},
+ {t:'test',v:[['Hipotesis','H0: model sesuai dengan data<br>H1: model tidak sesuai dengan data'],['Taraf signifikansi','α = 0,05'],['Statistik uji','Pearson χ² = 468,928; Deviance = 352,034; df = 477'],['Daerah penolakan','Tolak H0 jika Sig. < 0,05'],['Keputusan','Kedua Sig. > 0,05, gagal tolak H0'],['Kesimpulan','Model akhir sesuai dengan data']]},
+ {t:'out',title:'Pseudo R-Square',head:['','Value'],rows:[['Cox and Snell','.530'],['Nagelkerke','!.566'],['McFadden','.275']]},
+ {t:'out',title:'Likelihood Ratio Tests (model akhir)',head:['Effect','Chi-Square','df','Sig.'],rows:[['X2_Semester','14.459','3','.002'],['X5_Frekuensi_Kepanitiaan','31.860','3','.000'],['X3_Rumpun_Prodi','18.868','3','.000'],['X4_Punya_Usaha','21.875','3','.000'],['X7_Ekskul_SMA','78.706','9','.000']]},
+ {t:'use',v:'<b>Dipakai untuk:</b> pita uji serentak model akhir dan kartu GOF. Semua variabel di model akhir signifikan.'}
+]);
+add('m','Parameter Estimates dan odds ratio','Tabel ini punya tiga blok, satu untuk tiap logit terhadap minat bakat. Kolom <mark>Exp(B) adalah odds ratio</mark>. Baris kategori referensi X tertulis 0 dengan catatan redundant.',[
+ {t:'out',title:'Parameter Estimates (cuplikan blok Kewirausahaan)',head:['3 Kewirausahaan','B','Std. Error','Wald','df','Sig.','Exp(B)','95% CI Lower','Upper'],rows:[['Intercept','2.576','1.039','6.153','1','.013','','',''],['X2_Semester','-.151','.116','1.711','1','.191','.860','.686','1.078'],['X5_Frekuensi_Kepanitiaan','.225','.142','2.518','1','.113','1.253','.948','1.655'],['[X3_Rumpun_Prodi=0]','-1.329','.500','7.049','1','!.008','!.265','.099','.706'],['[X3_Rumpun_Prodi=1]','0b','','','0','','','',''],['[X4_Punya_Usaha=0]','1.675','.574','8.498','1','!.004','!5.337','1.731','16.456'],['[X4_Punya_Usaha=1]','0b','','','0','','','',''],['[X7_Ekskul_SMA=0]','-.749','.935','.641','1','.423','.473','.076','2.956'],['[X7_Ekskul_SMA=1]','-2.542','.845','9.049','1','!.003','!.079','.015','.412'],['[X7_Ekskul_SMA=2]','-.879','.972','.817','1','.366','.415','.062','2.791'],['[X7_Ekskul_SMA=3]','0b','','','0','','','','']],foot:'a. The reference category is: 0 Minat bakat. b. This parameter is set to zero because it is redundant.'},
+ {t:'h',v:'Rekap koefisien yang signifikan di ketiga logit'},
+ {t:'table',head:['Logit vs Minat bakat','Variabel','B','Sig.','Exp(B)'],rows:[['Manajerial','X5 Frekuensi kepanitiaan','0,606','0,000','1,833'],['Manajerial','X7 = 0 Tidak ikut ekskul','−1,882','0,037','0,152'],['Manajerial','X7 = 1 Olahraga/seni','−3,678','0,000','0,025'],['Keilmiahan','X2 Semester','0,326','0,011','1,385'],['Keilmiahan','X7 = 1 Olahraga/seni','−2,124','0,037','0,120'],['Kewirausahaan','X3 = 0 Saintek','−1,329','0,008','0,265'],['Kewirausahaan','X4 = 0 Punya usaha','1,675','0,004','5,337'],['Kewirausahaan','X7 = 1 Olahraga/seni','−2,542','0,003','0,079']]},
+ {t:'h',v:'Model akhir (tiga persamaan logit)'},
+ {t:'eq',v:'ln[P(Manajerial)/P(Minat bakat)]    =  0,753 + 0,077 X2 + 0,041 X3(0) + 0,122 X4(0) + 0,606 X5 − 1,882 X7(0) − 3,678 X7(1) − 1,507 X7(2)\nln[P(Keilmiahan)/P(Minat bakat)]    = −2,463 + 0,326 X2 + 1,326 X3(0) − 0,960 X4(0) + 0,032 X5 − 0,119 X7(0) − 2,124 X7(1) + 1,526 X7(2)\nln[P(Kewirausahaan)/P(Minat bakat)] =  2,576 − 0,151 X2 − 1,329 X3(0) + 1,675 X4(0) + 0,225 X5 − 0,749 X7(0) − 2,542 X7(1) − 0,879 X7(2)'},
+ {t:'table',head:['Variabel','Interpretasi (variabel lain konstan)'],rows:[['X5','Tiap tambahan 1 kepanitiaan per semester, odds memilih manajerial dibanding minat bakat naik 83,3%'],['X2','Tiap naik 1 semester, odds memilih keilmiahan dibanding minat bakat naik 38,5%'],['X4','Odds mahasiswa yang punya usaha memilih kewirausahaan dibanding minat bakat 5,34 kali odds yang tidak punya usaha'],['X3','Odds mahasiswa saintek memilih kewirausahaan dibanding minat bakat 0,265 kali odds mahasiswa soshum'],['X7','Dibanding alumni ekskul organisasi, alumni olahraga/seni punya odds jauh lebih kecil memilih manajerial (0,025), keilmiahan (0,120), maupun kewirausahaan (0,079) dibanding minat bakat']]},
+ {t:'trap',v:'<b>Jebakan bahasa:</b> tulis "odds memilih A dibanding minat bakat", bukan "peluang memilih A naik". OR bekerja di skala odds relatif terhadap kategori referensi Y dan referensi X sekaligus.'},
+ {t:'use',v:'<b>Dipakai untuk:</b> heatmap OR (baris = dummy X, kolom = tiga perbandingan, sel signifikan diwarnai) dan kalimat interpretasi di infografis.'}
+]);
+add('m','Ketepatan klasifikasi','Tabel Classification keluar otomatis. Untuk multikategori, metrik dihitung <mark>per kelas (one-vs-rest)</mark> lalu dirata-rata.',[
+ {t:'out',title:'Classification',head:['Observed','Pred 0','Pred 1','Pred 2','Pred 3','Percent Correct'],rows:[['0 Minat bakat','!36','8','6','5','65.5%'],['1 Manajerial','9','!48','8','8','65.8%'],['2 Keilmiahan','5','7','!28','5','62.2%'],['3 Kewirausahaan','12','13','5','!32','51.6%'],['Overall Percentage','26.4%','32.3%','20.0%','21.3%','!61.3%']]},
+ {t:'cm',lab:['0','1','2','3'],m:[[36,8,6,5],[9,48,8,8],[5,7,28,5],[12,13,5,32]]},
+ {t:'table',head:['Kelas','Presisi','Recall','F1'],rows:[['0 Minat bakat','0,581','0,655','0,615'],['1 Manajerial','0,632','0,658','0,644'],['2 Keilmiahan','0,596','0,622','0,609'],['3 Kewirausahaan','0,640','0,516','0,571'],['Macro average','0,612','0,613','0,610']]},
+ {t:'met',v:[['Akurasi','61,3%'],['Macro F1','0,610'],['Baseline','31,1%']]},
+ {t:'p',v:'Rumus: presisi kelas k = sel diagonal k ÷ total kolom k; recall kelas k = sel diagonal k ÷ total baris k.'},
+ {t:'use',v:'<b>Dipakai untuk:</b> confusion matrix heatmap 4×4 dan kartu metrik. Kelas paling sering salah: kewirausahaan, banyak tertebak manajerial atau minat bakat.'}
+]);
+</script>
+<script>
+/* ===== ORDINAL ===== */
+stepsCommon('o','O',{
+ freq:[['Valid  0 Belum pernah','23','14.4','14.4','14.4'],['1 Pelaksana/anggota','56','35.0','35.0','49.4'],['2 Koordinator/kadiv','47','29.4','29.4','78.8'],['3 Pimpinan inti','34','21.3','21.3','100.0'],['Total','160','100.0','100.0','']],
+ imb:[['Kelas terbesar','56'],['Kelas terkecil','23'],['Imbalance ratio','2,43'],['Baseline akurasi','35,0%']],
+ imbUse:'<b>Dipakai untuk:</b> rasio 2,43 masih ringan, tidak di-balancing. Kategori "belum pernah" paling sedikit; nanti terlihat juga paling sulit ditebak model.',
+ meanHead:['Y_Posisi_Tertinggi','X6_Semester'],
+ means:[['0 Belum pernah','2.78 (1.09)'],['1 Pelaksana','3.12 (1.21)'],['2 Koordinator','3.83 (1.26)'],['3 Pimpinan inti','!4.65 (1.23)']],
+ meanUse:'<b>Dipakai untuk:</b> rata-rata semester naik seiring jenjang posisi, pola yang cocok untuk model ordinal.',
+ chiEx:{v:'X5_Cakupan_Tertinggi * Y',rows:[['Pearson Chi-Square','!69.248','9','!.000'],['Likelihood Ratio','75.535','9','.000'],['N of Valid Cases','160','','']],foot:'a. 1 cells (6.3%) have expected count less than 5. The minimum expected count is 3.45.'},
+ chi:[['X1 Jenis kelamin','2,123','3','0,547','0%','Independen'],['X2 Pengurus SMA','25,914','3','< 0,001','0%','Ada hubungan'],['X3 Tempat tinggal','0,653','6','0,995','16,7%','Independen'],['X4 Tingkat LKMM','52,754','9','< 0,001','18,8%','Ada hubungan'],['X5 Cakupan tertinggi','69,248','9','< 0,001','6,2%','Ada hubungan']],
+ chiTest:[['Hipotesis','H0: X5 dan posisi tertinggi saling bebas<br>H1: X5 dan posisi tertinggi tidak saling bebas'],['Taraf signifikansi','α = 0,05'],['Statistik uji','χ² = 69,248; df = (4 − 1)(4 − 1) = 9'],['Daerah penolakan','Tolak H0 jika χ² > χ²(0,05; 9) = 16,919 atau Sig. < 0,05'],['Keputusan','69,248 > 16,919, tolak H0'],['Kesimpulan','Cakupan kegiatan tertinggi berhubungan dengan posisi tertinggi']]
+});
+add('o','Dialog Ordinal Regression (PLUM)','Semua X kategorik masuk Factor (referensi otomatis kategori terakhir) dan semester masuk Covariate. Opsi yang paling penting di sini adalah <mark>Test of parallel lines</mark>.',[
+ {t:'menu',v:['Analyze','Regression','Ordinal...']},
+ {t:'dlg',title:'Ordinal Regression',vars:['No'],tg:[{lab:'Dependent:',items:['▮ Y_Posisi_Tertinggi'],n:1},{lab:'Factor(s):',items:withIc('O',['X1_Jenis_Kelamin','X2_Pengurus_SMA','X3_Tempat_Tinggal','X4_Tingkat_LKMM','X5_Cakupan_Tertinggi']),n:2,big:1},{lab:'Covariate(s):',items:withIc('O',['X6_Semester']),n:3}],side:[['Options...',4],['Output...',5],['Location...'],['Scale...'],['Bootstrap...']]},
+ {t:'dlg',title:'Ordinal Regression: Options',groups:[{legend:'Iterations',items:[{lab:'Maximum iterations:',inp:'100'},{lab:'Maximum step-halving:',inp:'5'}]},{legend:'',items:[{lab:'Confidence interval:',inp:'95'},{lab:'Link:',sel:'Logit',n:4}]}],foot:['Continue','Cancel','Help']},
+ {t:'dlg',title:'Ordinal Regression: Output',groups:[{legend:'Display',items:[{c:'Goodness of fit statistics',on:1,n:5},{c:'Summary statistics',on:1,n:5},{c:'Parameter estimates',on:1,n:5},{c:'Test of parallel lines',on:1,n:5}]},{legend:'Saved Variables',items:[{c:'Estimated response probabilities',on:1},{c:'Predicted category',on:1,n:5},{c:'Predicted category probability'}]}],foot:['Continue','Cancel','Help']},
+ {t:'notes',v:['Y bertipe Ordinal di Variable View.','X1 sampai X5 sebagai Factor, referensinya otomatis kategori terakhir.','X6 Semester sebagai Covariate.','Link Logit (model logit kumulatif).','Centang empat output plus Predicted category untuk membuat tabel klasifikasi.']},
+ {t:'trap',v:'<b>Wajar muncul:</b> warning sel berfrekuensi nol akibat kovariat numerik. PLUM juga tidak punya menu stepwise; backward dikerjakan manual di langkah berikutnya.'}
+]);
+add('o','Output model awal: uji serentak dan parsial','Model awal memuat semua X. Uji serentak memakai df = jumlah parameter β (11), <mark>bukan dikali J − 1</mark>, karena model proportional odds hanya punya satu set β.',[
+ {t:'out',title:'Model Fitting Information',head:['Model','-2 Log Likelihood','Chi-Square','df','Sig.'],rows:[['Intercept Only','427.277','','',''],['Final','314.463','!112.814','!11','!.000']],foot:'Link function: Logit.'},
+ {t:'test',v:[['Hipotesis','H0: β1 = β2 = … = β11 = 0<br>H1: minimal ada satu βk ≠ 0'],['Taraf signifikansi','α = 0,05'],['Statistik uji','G = 427,277 − 314,463 = 112,814; df = 11'],['Daerah penolakan','Tolak H0 jika G > χ²(0,05; 11) = 19,675 atau Sig. < 0,05'],['Keputusan','112,814 > 19,675, tolak H0'],['Kesimpulan','Minimal satu variabel memengaruhi posisi tertinggi']]},
+ {t:'out',title:'Parameter Estimates — Location (model awal)',head:['','Estimate','Std. Error','Wald','df','Sig.'],rows:[['[X1_Jenis_Kelamin=0]','-.482','.324','2.211','1','!.137'],['[X2_Pengurus_SMA=0]','1.059','.364','8.485','1','.004'],['[X3_Tempat_Tinggal=0]','-.105','.500','.044','1','!.833'],['[X3_Tempat_Tinggal=1]','.090','.466','.037','1','!.847'],['[X4_Tingkat_LKMM=0]','-1.772','.705','6.319','1','.012'],['[X4_Tingkat_LKMM=1]','-1.030','.641','2.585','1','.108'],['[X4_Tingkat_LKMM=2]','-.239','.648','.135','1','.713'],['[X5_Cakupan_Tertinggi=0]','-2.868','.609','22.186','1','.000'],['[X5_Cakupan_Tertinggi=1]','-1.935','.532','13.233','1','.000'],['[X5_Cakupan_Tertinggi=2]','-.445','.557','.639','1','.424'],['X6_Semester','.409','.139','8.611','1','.003']],foot:'Baris kategori referensi (=1 untuk X1, X2; =2 untuk X3; =3 untuk X4, X5) bernilai 0 dan dihilangkan dari cuplikan.'},
+ {t:'test',v:[['Hipotesis','H0: βk = 0<br>H1: βk ≠ 0'],['Taraf signifikansi','α = 0,05'],['Statistik uji','W = (β̂k / SE)², contoh X6: (0,409/0,139)² = 8,611'],['Daerah penolakan','Tolak H0 jika W > 3,841 atau Sig. < 0,05'],['Keputusan','X1 dan semua dummy X3 tidak signifikan'],['Kesimpulan','Jenis kelamin dan tempat tinggal kandidat dikeluarkan']]},
+ {t:'out',title:'Test of Parallel Lines (model awal)',head:['Model','-2 Log Likelihood','Chi-Square','df','Sig.'],rows:[['Null Hypothesis','314.463','','',''],['General','≈ 287.07','≈ 27.39','22','≈ .197']]}
+]);
+add('o','Backward manual','Buang variabel dengan Sig. terbesar, jalankan ulang dialog Ordinal, ulangi sampai semua signifikan. Variabel berdummy banyak diuji keluarnya lewat <mark>selisih −2LL</mark> antar dua putaran.',[
+ {t:'table',head:['Putaran','Variabel di Factor','−2LL Final','Dibuang','Selisih −2LL (χ²)','df','Sig.'],rows:[['1','X1, X2, X3, X4, X5','314,463','X3 Tempat tinggal','0,29','2','0,864'],['2','X1, X2, X4, X5','≈ 314,75','X1 Jenis kelamin','2,25','1','0,134'],['3 (akhir)','X2, X4, X5','317,003','—','','','']]},
+ {t:'p',v:'Selisih −2LL = −2LL model tanpa variabel − −2LL model dengan variabel; df = jumlah parameter yang dibuang. Nilai Sig. dihitung di Excel dengan <code>=CHISQ.DIST.RT(0,29;2)</code>.'},
+ {t:'strip',v:[['Model awal (6 X)'],['X3 p 0,864','x'],['X1 p 0,134','x'],['Model akhir: X2, X4, X5, X6','f']]},
+ {t:'use',v:'<b>Dipakai untuk:</b> strip jalur eliminasi di infografis. Tulis di catatan metode bahwa backward dilakukan manual berbasis uji LR karena PLUM tidak menyediakan stepwise.'}
+]);
+add('o','Model akhir: fit, GOF, parallel lines','Selain uji serentak dan GOF, model ordinal wajib lolos <mark>Test of Parallel Lines</mark> sebelum OR diinterpretasikan. Keputusannya kebalikan dari biasa: Sig. besar justru yang diharapkan.',[
+ {t:'out',title:'Model Fitting Information',head:['Model','-2 Log Likelihood','Chi-Square','df','Sig.'],rows:[['Intercept Only','427.277','','',''],['Final','317.003','!110.274','!8','!.000']]},
+ {t:'out',title:'Goodness-of-Fit',head:['','Chi-Square','df','Sig.'],rows:[['Pearson','186.429','220','!≈ .95'],['Deviance','177.215','220','!≈ .98']]},
+ {t:'out',title:'Pseudo R-Square',head:['','Value'],rows:[['Cox and Snell','.498'],['Nagelkerke','!.535'],['McFadden','.258']]},
+ {t:'out',title:'Test of Parallel Lines',head:['Model','-2 Log Likelihood','Chi-Square','df','Sig.'],rows:[['Null Hypothesis','317.003','','',''],['General','≈ 295.62','!≈ 21.39','!16','!≈ .164']],foot:'The null hypothesis states that the location parameters (slope coefficients) are the same across response categories.'},
+ {t:'test',v:[['Hipotesis','H0: koefisien β sama di semua titik potong (proportional odds terpenuhi)<br>H1: koefisien β berbeda antar titik potong'],['Taraf signifikansi','α = 0,05'],['Statistik uji','χ² = −2(ln L proporsional − ln L umum) ≈ 21,39; df = (J − 2)p = 2 × 8 = 16'],['Daerah penolakan','Tolak H0 jika Sig. < 0,05'],['Keputusan','Sig. ≈ 0,164 > 0,05, gagal tolak H0'],['Kesimpulan','Asumsi proportional odds terpenuhi, regresi logistik ordinal layak dipakai']]},
+ {t:'use',v:'<b>Dipakai untuk:</b> kartu GOF dan kartu parallel lines (wajib ada di infografis ordinal). Goodness-of-Fit: kedua Sig. > 0,05, model sesuai.'}
+]);
+add('o','Parameter Estimates dan odds ratio','PLUM tidak mencetak Exp(B), jadi OR dihitung manual: <mark>=EXP(Estimate)</mark> di Excel, CI OR dari EXP batas bawah dan atas CI Estimate. Tanda positif berarti cenderung ke posisi lebih tinggi.',[
+ {t:'out',title:'Parameter Estimates',head:['','','Estimate','Std. Error','Wald','df','Sig.','95% CI Lower','Upper'],rows:[['Threshold','[Y_Posisi_Tertinggi = 0]','-3.266','.990','10.880','1','.001','-5.207','-1.326'],['','[Y_Posisi_Tertinggi = 1]','-.587','.974','.363','1','.547','-2.496','1.322'],['','[Y_Posisi_Tertinggi = 2]','1.732','.976','3.147','1','.076','-.182','3.645'],['Location','X6_Semester','!.404','.138','8.504','1','!.004','.133','.676'],['','[X2_Pengurus_SMA=0]','!.963','.352','7.500','1','!.006','.274','1.653'],['','[X2_Pengurus_SMA=1]','0a','','','0','','',''],['','[X4_Tingkat_LKMM=0]','!-1.837','.701','6.876','1','!.009','-3.211','-.464'],['','[X4_Tingkat_LKMM=1]','-1.171','.631','3.444','1','.064','-2.408','.066'],['','[X4_Tingkat_LKMM=2]','-.261','.640','.167','1','.683','-1.516','.994'],['','[X4_Tingkat_LKMM=3]','0a','','','0','','',''],['','[X5_Cakupan_Tertinggi=0]','!-2.697','.594','20.619','1','!.000','-3.861','-1.533'],['','[X5_Cakupan_Tertinggi=1]','!-1.791','.517','12.005','1','!.001','-2.804','-.778'],['','[X5_Cakupan_Tertinggi=2]','-.302','.542','.312','1','.577','-1.364','.759'],['','[X5_Cakupan_Tertinggi=3]','0a','','','0','','','']],foot:'Link function: Logit. a. This parameter is set to zero because it is redundant.'},
+ {t:'h',v:'Model akhir'},
+ {t:'eq',v:'logit[P(Y ≤ j)] = θj − (0,963 X2(0) − 1,837 X4(0) − 1,171 X4(1) − 0,261 X4(2)\n                      − 2,697 X5(0) − 1,791 X5(1) − 0,302 X5(2) + 0,404 X6)\nθ1 = −3,266   θ2 = −0,587   θ3 = 1,732'},
+ {t:'table',head:['Variabel','OR','CI 95%','Interpretasi (variabel lain konstan)'],rows:[['X2 Pernah pengurus SMA','2,620','1,315 – 5,221','Odds berada pada posisi lebih tinggi 2,62 kali odds yang tidak pernah jadi pengurus'],['X6 Semester','1,497','1,142 – 1,964','Tiap naik 1 semester, odds berada pada posisi lebih tinggi naik 49,7%'],['X4 LKMM Pra-TD','0,159','0,040 – 0,629','Odds berada pada posisi lebih tinggi 0,159 kali odds peserta LKMM-TL'],['X5 Prodi','0,067','0,021 – 0,216','Dibanding cakupan kampus, odds berada pada posisi lebih tinggi 0,067 kali'],['X5 Departemen','0,167','0,061 – 0,459','Dibanding cakupan kampus, odds berada pada posisi lebih tinggi 0,167 kali']]},
+ {t:'trap',v:'<b>Ciri khas ordinal:</b> satu OR berlaku sama di semua titik potong (belum pernah | pelaksana, pelaksana | koordinator, koordinator | pimpinan), berbeda dengan multinomial yang OR-nya per persamaan.'},
+ {t:'use',v:'<b>Dipakai untuk:</b> tabel estimasi, kotak persamaan, forest plot OR, dan kalimat interpretasi. Dummy LKMM-TD dan TM tidak signifikan sendiri tapi tetap tampil (abu-abu) karena X4 secara keseluruhan signifikan.'}
+]);
+add('o','Ketepatan klasifikasi lewat Crosstabs','PLUM tidak mencetak tabel klasifikasi. Kolom kategori prediksi yang tersimpan di Data View <mark>disilangkan dengan Y</mark> untuk membuatnya.',[
+ {t:'menu',v:['Analyze','Descriptive Statistics','Crosstabs...']},
+ {t:'dlg',title:'Crosstabs',vars:['X2_Pengurus_SMA','X4_Tingkat_LKMM','X5_Cakupan_Tertinggi','X6_Semester','EST1_1','EST2_1'],tg:[{lab:'Row(s):',items:['▮ Y_Posisi_Tertinggi'],n:1},{lab:'Column(s):',items:['PRE_3 Predicted Response Category'],n:2}],side:[['Exact...'],['Statistics...'],['Cells...',3],['Format...']]},
+ {t:'notes',v:['Y aktual di Row.','Kolom prediksi dari putaran model akhir. Nama kolom bertambah tiap model dijalankan (PRE_1, PRE_2, PRE_3); pakai nomor terbesar.','Cells: Observed dan Row %.']},
+ {t:'out',title:'Y_Posisi_Tertinggi * Predicted Response Category',head:['Aktual','Pred 0','Pred 1','Pred 2','Pred 3','Total'],rows:[['0 Belum pernah','!7','15','1','0','23'],['1 Pelaksana','2','!40','13','1','56'],['2 Koordinator','2','13','!21','11','47'],['3 Pimpinan inti','0','3','11','!20','34'],['Total','11','71','46','32','160']]},
+ {t:'cm',lab:['0','1','2','3'],m:[[7,15,1,0],[2,40,13,1],[2,13,21,11],[0,3,11,20]]},
+ {t:'table',head:['Kelas','Presisi','Recall','F1'],rows:[['0 Belum pernah','0,636','0,304','0,412'],['1 Pelaksana','0,563','0,714','0,630'],['2 Koordinator','0,457','0,447','0,452'],['3 Pimpinan inti','0,625','0,588','0,606'],['Macro average','0,570','0,513','0,525']]},
+ {t:'met',v:[['Akurasi','55,0%'],['Macro F1','0,525'],['Baseline','35,0%']]},
+ {t:'use',v:'<b>Dipakai untuk:</b> panel D5. Hampir semua salah tebak cuma meleset satu jenjang (sel di samping diagonal), dan tidak ada "belum pernah" yang tertebak "pimpinan inti" atau sebaliknya. "Belum pernah" paling sulit dikenali (recall 30,4%) karena jumlahnya paling sedikit.'}
+]);
+
+/* ===== JALUR KILAT ===== */
+add('kilat','Jalur kilat dan angka kunci','Halaman ini untuk cek cepat setelah semua output keluar: urutan kerja minimal dan angka yang harus cocok.',[
+ {t:'table',head:['Bagian infografis','Biner','Multinomial','Ordinal'],rows:[['Deskriptif','Frequencies, Means','Frequencies, Means','Frequencies, Means'],['Uji independensi','Crosstabs χ²','Crosstabs χ²','Crosstabs χ²'],['Uji serentak','Omnibus Tests','Model Fitting Information','Model Fitting Information'],['Uji parsial','Wald (Variables in the Equation)','Likelihood Ratio Tests','Wald (Parameter Estimates)'],['Seleksi','Backward: LR','Backward elimination','Backward manual'],['GOF','Hosmer-Lemeshow','Pearson, Deviance','Pearson, Deviance, Parallel Lines'],['OR','Exp(B)','Exp(B)','=EXP(Estimate)'],['Klasifikasi','Classification Table','Classification','Crosstabs Y × PRE']]},
+ {t:'h',v:'Angka kunci model akhir'},
+ {t:'table',head:['Ukuran','Biner','Multinomial','Ordinal'],rows:[['G model akhir (df)','49,089 (4)','177,304 (21)','110,274 (8)'],['−2LL akhir','243,488','467,123','317,003'],['Nagelkerke','0,272','0,566','0,535'],['GOF Sig.','HL ≈ 0,31','Pearson ≈ 0,60','Pearson ≈ 0,95'],['Parallel lines','—','—','Sig. ≈ 0,164'],['Variabel akhir','X2, X4, X5','X2, X3, X4, X5, X7','X2, X4, X5, X6'],['Akurasi (baseline)','73,6% (61,8%)','61,3% (31,1%)','55,0% (35,0%)'],['Metrik lain','Sens 54,8%, Spes 85,3%, AUC 0,772','Macro F1 0,610','Macro F1 0,525']]},
+ {t:'h',v:'Kesalahan paling sering'},
+ {t:'table',head:['Kesalahan','Akibat','Cara cegah'],rows:[['Lupa klik Change di Categorical (biner)','Referensi jadi Last, OR terbalik','Cek tabel Categorical Variables Codings'],['Referensi Y multinomial dibiarkan Last','Semua logit terhadap kewirausahaan','Reference Category → Custom 0'],['Y ordinal bertipe Nominal','PLUM menolak Y atau output janggal','Measure Y = Ordinal'],['Membaca parallel lines seperti uji biasa','Salah menyimpulkan asumsi dilanggar','Sig. > 0,05 berarti asumsi terpenuhi'],['Menulis "peluang naik x%"','Salah tafsir OR','Pakai kata odds dan sebut pembanding']]}
+]);
+</script>
+<script>
+const $=s=>document.querySelector(s);
+let done={};try{done=JSON.parse(localStorage.getItem('pspss-done')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('pspss-done',JSON.stringify(done))}catch(e){}};
+const esc=s=>String(s);
+function rDlg(b){
+ const opt=o=>{const n=o.n?`<span class="bad">${o.n}</span>`:'';
+  if(o.c!==undefined)return `<div class="op ${o.on?'on':''}"><span class="cb">${o.on?'✓':''}</span>${o.c}${n}</div>`;
+  if(o.r!==undefined)return `<div class="op ${o.on?'on':''}"><span class="cb rd"></span>${o.r}${n}</div>`;
+  if(o.lst)return `<div class="lb" style="min-height:0">${o.lst.map(v=>`<div>${v}</div>`).join('')}</div>${n?`<div class="op">${n}</div>`:''}`;
+  return `<div class="op">${o.lab} ${o.sel?`<span class="selx">${o.sel}</span>`:''}${o.inp!==undefined?`<span class="inp">${o.inp}</span>`:''}${o.btn?`<span class="sbtn" style="display:inline-block"><span>${o.btn}</span></span>`:''}${n}</div>`};
+ const grp=(b.groups||[]).map(g=>`<fieldset class="fs">${g.legend?`<legend>${g.legend}</legend>`:''}${g.items.map(opt).join('')}</fieldset>`).join('');
+ let core='';
+ if(b.vars){const vl=b.vars.map(v=>{const[i,t]=ic(v);return `<div><span class="ic">${i}</span>${t}</div>`}).join('');
+  const tg=b.tg.map(t=>{const n=t.n?`<span class="bad">${t.n}</span>`:'';
+   if(t.sel)return `<div><label>${t.lab}</label><span class="selx">${t.sel}</span>${n}</div>`;
+   if(t.inp!==undefined)return `<div><label>${t.lab}</label><span class="inp">${t.inp}</span>${n}</div>`;
+   return `<div><label>${t.lab}</label><div class="lb ${t.big?'':'sm'}" style="${t.big?'min-height:90px':''}">${t.items.map(v=>{const[i,x]=ic(v);return `<div class="sel"><span class="ic">${i}</span>${x}</div>`}).join('')}</div>${n}</div>`}).join('');
+  core=`<div class="lay"><div class="lb">${vl}</div><div class="arr"><span>➜</span><span>➜</span><span>➜</span></div><div class="tgt">${tg}${grp}</div></div>`+(b.after?`<div style="margin-top:8px">${b.after.map(opt).join('')}</div>`:'');
+ } else core=`<div>${grp}</div>`;
+ const side=b.side?`<div class="sbtn">${b.side.map(([t,n])=>`<span class="${n?'hot':''}">${t}${n?`<span class="bad">${n}</span>`:''}</span>`).join('')}</div>`:'<div></div>';
+ const foot=(b.foot||['OK','Paste','Reset','Cancel','Help']).map(t=>`<span>${t}</span>`).join('');
+ return `<div class="dlg" role="img" aria-label="Tiruan dialog SPSS ${b.title}"><div class="tb">${b.title}<i>— ▢ ✕</i></div><div class="bd">${core}${side}</div><div class="foot">${foot}</div></div>`;
+}
+function rOut(b){
+ const cell=v=>{v=v===undefined?'':String(v);return v.startsWith('!')?`<td class="h">${v.slice(1)}</td>`:`<td>${v}</td>`};
+ return `<div class="out"><div class="ot">${b.title}</div><table><tr>${b.head.map(h=>`<th>${h}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(cell).join('')}</tr>`).join('')}</table>${b.foot?`<div class="of">${b.foot}</div>`:''}</div>${b.cap?`<div class="ocap">${b.cap}</div>`:''}`;
+}
+function rCm(b,c){const k=b.lab.length,mx=Math.max(...b.m.flat());
+ let h=`<div class="cm" style="grid-template-columns:70px repeat(${k},1fr)"><div class="lab">Aktual ↓ / Prediksi →</div>${b.lab.map(l=>`<div class="lab">${l}</div>`).join('')}`;
+ b.m.forEach((r,i)=>{h+=`<div class="lab">${b.lab[i]}</div>`+r.map((v,j)=>{const a=v/mx;const diag=i===j;return `<div style="background:${diag?c:'#888780'};opacity:${(0.15+0.85*a).toFixed(2)};color:${a>.45?'#fff':'var(--ink)'};font-weight:${diag?700:400}">${v}</div>`}).join('')});
+ return h+'</div><div class="ocap">Heatmap confusion matrix: diagonal = prediksi benar. Contoh bentuk untuk infografis.</div>';}
+function rBlock(b,c){
+ switch(b.t){
+ case'p':return `<p>${b.v}</p>`;
+ case'h':return `<h3>${b.v}</h3>`;
+ case'menu':return `<h3><span class="tg">Klik</span>Menu</h3><div class="menu">${b.v.map(x=>`<span>${x}</span>`).join('<b>›</b>')}</div>`;
+ case'dlg':return `<h3><span class="tg">Dialog</span>${b.title}</h3>`+rDlg(b);
+ case'notes':return `<ol class="n">${b.v.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+ case'out':return `<h3><span class="tg">Output harapan</span>${b.title}</h3>`+rOut(b);
+ case'table':return `<div class="tw card" style="padding:4px 8px"><table class="t"><tr>${b.head.map(h=>`<th>${h}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ case'test':return `<h3><span class="tg">Uji</span>Template uji hipotesis</h3><div class="test">${b.v.map(([a,v])=>`<div>${a}</div><div>${v}</div>`).join('')}</div>`;
+ case'use':return `<div class="use">${b.v}</div>`;
+ case'trap':return `<div class="trap">${b.v}</div>`;
+ case'met':return `<div class="met">${b.v.map(([a,v])=>`<div><small>${a}</small><b>${v}</b></div>`).join('')}</div>`;
+ case'cm':return `<h3><span class="tg">Visual</span>Confusion matrix</h3>`+rCm(b,c);
+ case'strip':return `<h3><span class="tg">Visual</span>Strip jalur eliminasi untuk infografis</h3><div class="strip">${b.v.map(([t,k],i)=>`${i?'<em>→</em>':''}<span class="${k||''}">${t}</span>`).join('')}</div>`;
+ case'eq':return `<div class="eq">${b.v}</div>`;
+ case'map':return `<div class="map">${b.items.map(x=>`<div class="card" style="--c:${x.c}"><h3>${x.h}</h3><p style="margin:0">${x.p}</p></div>`).join('')}</div>`;
+ }return '';}
+function tabs(cur){$('#tabs').innerHTML=SEC.map(s=>`<button class="tab ${s.id===cur?'on':''}" style="--c:${s.c}" data-s="${s.id}">${s.n}</button>`).join('');
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{location.hash=b.dataset.s+'-1'});}
+function render(){
+ let h=location.hash.slice(1),m=h.match(/^([a-z]+)-(\d+)$/);let sec=m&&S[m[1]]?m[1]:'peta',i=m?Math.min(Math.max(+m[2],1),S[sec].length):1;
+ const s=SEC.find(x=>x.id===sec),st=S[sec][i-1],c=s.c;document.documentElement.style.setProperty('--c',c);tabs(sec);
+ const no=k=>sec==='peta'||sec==='kilat'?'':(sec==='prep'?'0.':{b:'1.',m:'2.',o:'3.'}[sec])+k;
+ $('#sideT').textContent=s.n;
+ $('#list').innerHTML=S[sec].map((x,k)=>`<a href="#${sec}-${k+1}" class="${k+1===i?'on':''} ${done[sec+'-'+(k+1)]?'done':''}"><span class="no">${no(k+1)}</span><span>${x.title}</span></a>`).join('');
+ $('#pick').innerHTML=S[sec].map((x,k)=>`<option value="${k+1}" ${k+1===i?'selected':''}>${no(k+1)} ${x.title}</option>`).join('');
+ $('#pick').onchange=e=>location.hash=sec+'-'+e.target.value;
+ const nd=S[sec].filter((x,k)=>done[sec+'-'+(k+1)]).length;$('#progBar').style.width=(100*nd/S[sec].length)+'%';
+ const si=SEC.findIndex(x=>x.id===sec);const prev=i>1?`#${sec}-${i-1}`:si>0?`#${SEC[si-1].id}-${S[SEC[si-1].id].length}`:null;const next=i<S[sec].length?`#${sec}-${i+1}`:si<SEC.length-1?`#${SEC[si+1].id}-1`:null;
+ $('#main').innerHTML=`<div class="step-h"><div class="kicker">${s.n}${no(i)?' · Langkah '+no(i):''}</div><h1>${st.title}</h1><p class="why">${st.why}</p></div>${st.blocks.map(b=>`<section class="blk">${rBlock(b,c)}</section>`).join('')}
+ <div class="navb">${prev?`<button class="btn" data-go="${prev}">← Sebelumnya</button>`:'<span></span>'}${next?`<button class="btn pri" data-done="1" data-go="${next}">Tandai selesai lalu lanjut →</button>`:''}</div>`;
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.done){done[sec+'-'+i]=1;save()}location.hash=b.dataset.go});
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
