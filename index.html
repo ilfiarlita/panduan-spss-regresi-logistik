@@ -15,6 +15,8 @@ h1,h2,h3{line-height:1.25;margin:0}code,.mono{font-family:"JetBrains Mono",monos
 mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>window.MathJax={tex:{inlineMath:[],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:false}};window.typeset=function(){if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetPromise([document.getElementById('main')]).catch(function(){})}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" onload="typeset()"></script>
 </head>
 <body>
 <style>
@@ -125,6 +127,8 @@ ol.n li::before{content:counter(n);position:absolute;left:0;top:1px;width:24px;h
 .t td b,.t th b{font-weight:700}.t td.dim{color:var(--mut)}
 .ors{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.ors .card b{display:block;margin-bottom:4px}
 .kv{margin:0;padding:0;list-style:none}.kv li{padding:6px 0;border-bottom:1px solid var(--line)}.kv li:last-child{border-bottom:0}
+.eqm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;overflow-x:auto;font-size:15px}.eqm mjx-container[display]{margin:.6em 0!important}
+.sim{margin-top:18px}.sim .pre{margin-bottom:16px}.sim .fl{margin-bottom:18px}.sim .calc{margin-bottom:18px}.sim .res{margin-top:4px}
 </style>
 
 <script>
@@ -229,11 +233,11 @@ function rBlock(b,c){
  case'met':return `<div class="met">${b.v.map(([a,v])=>`<div><small>${a}</small><b>${v}</b></div>`).join('')}</div>`;
  case'cm':return `<h3><span class="tg">Visual</span>Confusion matrix</h3>`+rCm(b,c);
  case'strip':return `<h3><span class="tg">Visual</span>Jalur eliminasi backward</h3><div class="strip">${b.v.map(([t,k],i)=>`${i?'<em>→</em>':''}<span class="${k||''}">${t}</span>`).join('')}</div>`;
- case'eq':return `<div class="eq">${b.v}</div>`;
+ case'eq':return b.tex?`<div class="eqm">${b.tex.map(t=>'\\['+t+'\\]').join('')}</div>`:`<div class="eq">${b.v}</div>`;
  case'map':return `<div class="map">${b.items.map(x=>`<div class="card" style="--c:${x.c}"><h3>${x.h}</h3><p style="margin:0">${x.p}</p></div>`).join('')}</div>`;
  case'box':return `<h3><span class="tg">Visual</span>Boxplot (bentuk yang akan muncul di SPSS)</h3>`+rBox(b,c);
  case'legend':return `<div class="leg card">${[['s','Scale (numerik): ikon penggaris'],['n','Nominal (kategori tanpa urutan): ikon tiga lingkaran'],['o','Ordinal (kategori berurutan): ikon batang naik']].map(([k,t])=>`<span>${ICO[k]}${t}</span>`).join('')}</div>`;
- case'sim':return `<h3><span class="tg">Simulasi</span>Coba sendiri: ubah isian, lihat prediksinya</h3>`+rSim(b,c,'sim'+(uid++));
+ case'sim':return rSim(b,c,'sim'+(uid++));
  case'tabs':{const id='ts'+(uid++);return `<div class="ts" id="${id}" style="--c:${c}"><div class="tbar">${b.tabs.map((t,i)=>`<button data-i="${i}" class="${i?'':'on'}">${t.n}</button>`).join('')}</div>${b.tabs.map((t,i)=>`<div class="tp ${i?'':'on'}" data-i="${i}">${t.blocks.map(x=>`<section>${rBlock(x,c)}</section>`).join('')}</div>`).join('')}</div>`}
  }return '';}
 const $=s=>document.querySelector(s);
@@ -257,6 +261,7 @@ function render(){
  document.querySelectorAll('.ts').forEach(t=>t.querySelectorAll('.tbar button').forEach(bt=>bt.onclick=()=>{t.querySelectorAll('.tbar button').forEach(x=>x.classList.toggle('on',x===bt));t.querySelectorAll(':scope>.tp').forEach(p=>p.classList.toggle('on',p.dataset.i===bt.dataset.i))}));
  document.querySelectorAll('.sim').forEach(initSim);
  window.scrollTo(0,0);
+ if(window.typeset)typeset();
 }
 
 /* ===== data variabel per metode ===== */
@@ -294,14 +299,14 @@ add('peta','Peta panduan','Panduan ini mengajarkan analisis tiga regresi logisti
  ['5','Model akhir: estimasi parameter dan odds ratio','Parameter Estimates atau Variables in the Equation'],
  ['6','Kesesuaian model (dan parallel lines untuk ordinal)','Goodness-of-Fit, Hosmer-Lemeshow, Test of Parallel Lines'],
  ['7','Ketepatan prediksi','Classification Table'],
- ['8','Interpretasi model akhir dan simulasi prediksi','Bentuk model, odds ratio, kasus kecil']]},
+ ['8','Interpretasi model akhir dan Simulasi Prediksi','Bentuk model, odds ratio, lalu kasus kecil']]},
 {t:'h',v:'Cara membaca panduan ini'},
 {t:'table',head:['Tanda','Artinya'],rows:[
  ['<b>Teks tebal</b>','Penjelasan yang perlu kamu pahami, bukan sekadar dibaca sekilas'],
  ['<span class="sw"></span>Sorotan kuning di tabel output','Angka atau kolom yang dipakai. Keterangannya selalu ada tepat di bawah tabel'],
  ['Kotak <b>Fungsi</b> dan <b>Cara baca</b>','Di bawah setiap output: output itu untuk apa dan bagaimana membacanya'],
  ['Lingkaran merah bernomor','Urutan isian atau klik di tiruan dialog, dijelaskan di daftar bernomor di bawahnya'],
- ['Tab di langkah interpretasi','Bentuk model, interpretasi tiap parameter, dan simulasi prediksi']]},
+ ['Tab di langkah interpretasi','Bentuk model dan interpretasi tiap parameter (simulasi ada di langkah tersendiri)']]},
 {t:'h',v:'Aturan kategori referensi'},
 {t:'table',head:['Metode','Referensi Y','Referensi X kategorik'],rows:[['Biner','Kode 0 (tidak berlangganan)','Kategori pertama, sama untuk semua X'],['Multinomial','Bebas, dipilih kode 0 (minat bakat)','Kategori terakhir (bawaan SPSS)'],['Ordinal','Kategori terakhir','Kategori terakhir (bawaan SPSS)']]},
 {t:'trap',v:'<b>Angka di tiap tabel output adalah contoh</b> dari dataset dummy di panduan ini. Kalau datamu sama, angka SPSS-mu seharusnya sama sampai 3 desimal; selisih kecil di Hosmer-Lemeshow atau Test of Parallel Lines masih wajar karena algoritma iterasinya. Yang harus sama adalah <b>keputusan ujinya</b>. Tampilan angka mengikuti SPSS bahasa Inggris (titik desimal, tanpa nol di depan seperti <code>.000</code>).'},
@@ -387,7 +392,7 @@ function stepsCommon(sec,k,o){
  {t:'h',v:'Rekap hasil semua X kategorik'},
  {t:'table',head:['Variabel','Ukuran tabel','Sel E &lt; 5','Metode dipakai dan alasan','Statistik','df','Sig.','Keputusan'],rows:o.chi},
  {t:'test',v:o.chiTest},
- {t:'html',v:`<div class="card" style="padding:14px 16px"><h3 style="margin-bottom:8px">Catatan: kebanyakan X ternyata berhubungan dengan Y, apakah perlu ditangani?</h3><ul class="kv"><li><b>Tidak perlu penanganan.</b> Uji ini melihat hubungan <b>X dengan Y</b>, dan justru <b>X yang berhubungan (tidak independen) dengan Y</b> yang kita butuhkan, karena itu tanda X berpotensi memengaruhi Y. Variabel yang independen dengan Y adalah yang kemungkinan akan gugur di model.</li><li><b>Ini hanya saringan awal.</b> X yang tampak independen tetap ikut model awal. Keputusan membuang variabel diambil dari uji parsial dan backward, karena hubungan satu X dengan Y bisa berubah setelah X lain ikut dikontrol di model.</li><li><b>Yang perlu diwaspadai bukan hubungan X dengan Y, tapi hubungan antar X</b> (multikolinearitas): dua X yang hampir sama membuat standard error membengkak dan tanda koefisien bisa janggal. Uji ini tidak memeriksa hal itu. Kalau setelah model jadi ada koefisien atau S.E. yang tampak tidak masuk akal, periksa hubungan antar X dulu.</li></ul></div>`},
+ {t:'html',v:`<div class="card" style="padding:14px 16px"><h3 style="margin-bottom:8px">Asumsi yang diharapkan dari uji independensi</h3><ul class="kv"><li><b>Yang diharapkan:</b> sebagian besar (idealnya semua) X kategorik <b>tidak independen terhadap Y</b> (Sig. &lt; 0,05), karena itu tanda X berpotensi memengaruhi Y dan layak jadi prediktor. Ini bukan asumsi wajib seperti syarat statistik, melainkan <b>gambaran awal</b> sebelum model dibuat.</li><li><b>Kalau hasilnya sebaliknya (banyak X independen terhadap Y):</b> analisis <b>tetap jalan</b>. Semua X tetap masuk model awal, lalu variabel yang tidak berpengaruh gugur lewat uji parsial dan backward. Yang berubah adalah <b>harapan terhadap hasil akhir</b>: model akhir kemungkinan hanya memuat sedikit variabel, G (uji serentak) bisa tidak signifikan, pseudo R² kecil, dan akurasi tidak jauh dari baseline.</li><li><b>Kalau X independen terhadap Y tapi ternyata signifikan di model:</b> wajar. Uji ini hanya melihat X dan Y berdua, sedangkan model mengontrol X lain, jadi hubungannya bisa muncul setelah variabel lain ikut dikontrol. Keputusan akhir tetap mengikuti model, bukan uji independensi.</li><li><b>Kalau model akhir tidak signifikan atau tidak ada X yang berpengaruh:</b> tulis apa adanya sebagai temuan (X yang diteliti tidak menjelaskan Y). Jangan memaksa variabel masuk. Bisa dicek ulang kodingan data dan kategori yang terlalu jarang, atau pertimbangkan menggabungkan kategori.</li><li><b>Satu hal yang perlu diwaspadai:</b> hubungan <b>antar X</b> (multikolinearitas). Dua X yang hampir sama membuat standard error membengkak dan tanda koefisien bisa janggal. Uji ini tidak memeriksanya, jadi kalau ada koefisien atau S.E. yang tampak tidak masuk akal, periksa hubungan antar X dulu.</li></ul></div>`},
  {t:'use',v:'<b>Dipakai untuk:</b> saringan awal dan gambaran hubungan tiap X dengan Y. Persen baris dari tabel crosstab menunjukkan kategori X mana yang lebih sering jatuh ke kategori Y tertentu.'}]);
 }
 
@@ -436,7 +441,7 @@ add('b','Backward: jalur eliminasi','Karena Method = Backward: LR, SPSS membuang
 add('b','Model akhir: estimasi dan odds ratio','Step 5 adalah model akhir. Tabel Variables in the Equation di step ini memberi <mark>estimasi parameter, uji parsial, dan odds ratio</mark> sekaligus.',[
  O('Omnibus Tests of Model Coefficients — Step 5',['','Chi-square','df','Sig.'],[['Step','-.280','1','.597'],['Block','49.089','4','.000'],['Model','!49.089','!4','!.000']],{foot:'Nilai negatif di baris Step wajar: itu perubahan karena variabel dibuang.',fn:'Uji serentak model akhir: apakah model dengan X2, X4, X5 secara keseluruhan signifikan.',rd:'Baca baris <b>Model</b>. Baris Step menunjukkan perubahan dari step sebelumnya (negatif karena ada variabel dibuang) dan tidak dipakai untuk kesimpulan.',hl:'Baris Model: G = 49.089, df = 4, Sig. = .000, jadi model akhir signifikan.'}),
  O('Variables in the Equation — Step 5',['','B','S.E.','Wald','df','Sig.','Exp(B)','95% C.I. Lower','Upper'],[['X2','!.143','.031','21.128','1','!.000','!1.154','1.085','1.226'],['X4','!.193','.062','9.662','1','!.002','!1.213','1.074','1.370'],['X5','','','10.249','2','.006','','',''],['X5(1)','!1.167','.366','10.174','1','!.001','!3.213','1.568','6.584'],['X5(2)','.596','.474','1.583','1','.208','1.814','.717','4.590'],['Constant','!-4.045','.649','38.796','1','.000','.018','','']],{fn:'Estimasi model akhir: arah dan besar pengaruh (B), uji parsial (Wald, Sig.), dan odds ratio (Exp(B)) dengan selang kepercayaannya.',rd:'<b>B</b> positif berarti X menaikkan odds Y = 1. <b>Exp(B)</b> adalah odds ratio. Kalau selang <b>95% C.I.</b> tidak memuat angka 1, X itu signifikan. Perhatikan penamaan SPSS: X5(1) = kategori kedua (projek/lomba/kerja), X5(2) = kategori ketiga (hiburan/kreatif).',hl:'Variabel signifikan yang dibaca: X2, X4, X5(1) beserta B dan Exp(B)-nya, plus Constant untuk persamaan model. X5(2) tidak disorot karena Sig. .208 (CI-nya memuat 1), tapi tetap ada di model karena X5 secara utuh signifikan (Wald 10.249, Sig. .006).'}),
- {t:'p',v:'Model akhir ditulis dan diinterpretasikan lengkap di langkah <b>1.12 Interpretasi model akhir</b> (bentuk model, makna tiap parameter, dan simulasi).'},
+ {t:'p',v:'Model akhir ditulis dan diinterpretasikan lengkap di langkah <b>1.12 Interpretasi model akhir</b> (bentuk model dan makna tiap parameter), lalu dicoba pada kasus kecil di <b>1.13 Simulasi Prediksi</b>.'},
  {t:'use',v:'<b>Dipakai untuk:</b> persamaan model, tabel estimasi, dan interpretasi odds ratio. Model Summary step 5: Nagelkerke R² = 0,272 (kekuatan model).'}
 ]);
 add('b','Uji kesesuaian Hosmer-Lemeshow','Uji ini membandingkan jumlah kejadian yang teramati dengan yang diprediksi model di sepuluh kelompok peluang. <mark>Sig. besar berarti model sesuai</mark>.',[
@@ -461,7 +466,7 @@ add('b','Interpretasi model akhir','Output sudah terbaca, saatnya <mark>menerjem
  {t:'tabs',tabs:[
   {n:'1. Bentuk model',blocks:[
    {t:'h',v:'Persamaan model akhir'},
-   {t:'eq',v:'logit(p) = ln[ p / (1 − p) ] = −4,045 + 0,143 X2 + 0,193 X4 + 1,167 X5(2) + 0,596 X5(3)\np = P(Y = 1) = 1 / (1 + e^(−logit))'},
+   {t:'eq',tex:[String.raw`\begin{aligned}\operatorname{logit}(p)&=\ln\!\left(\frac{p}{1-p}\right)\\&=-4{,}045+0{,}143\,X_2+0{,}193\,X_4+1{,}167\,X_{5(2)}+0{,}596\,X_{5(3)}\end{aligned}`,String.raw`p=P(Y=1)=\frac{1}{1+e^{-\operatorname{logit}(p)}}`]},
    {t:'p',v:'<b>p adalah peluang berlangganan</b> (Y = 1), karena Y = 0 (tidak berlangganan) adalah referensi. <b>logit</b> adalah log dari odds, yaitu perbandingan peluang berlangganan dengan peluang tidak berlangganan.'},
    {t:'table',head:['Simbol','Arti','Nilai'],rows:[['X2','Uang saku per bulan','Rp ratus ribu (15,0 = Rp1.500.000)'],['X4','Frekuensi pemakaian AI','kali per hari'],['X5(2)','Dummy tujuan <b>projek/lomba/kerja</b>','1 jika ya, 0 jika tidak'],['X5(3)','Dummy tujuan <b>hiburan/kreatif</b>','1 jika ya, 0 jika tidak'],['Referensi X5','Tujuan <b>akademik</b>','X5(2) = 0 dan X5(3) = 0']]},
    {t:'p',v:'Penomoran X5(2) dan X5(3) di sini mengikuti kategori asli (kode 2 dan 3). Di output SPSS dengan referensi First, dua dummy ini tampil sebagai X5(1) dan X5(2).'},
@@ -483,10 +488,11 @@ add('b','Interpretasi model akhir','Output sudah terbaca, saatnya <mark>menerjem
    {t:'table',head:['','Kalimat','Angka'],rows:[['Cara 1: langsung','Jika lama berlangganan <b>(x + 1)</b> bulan, odds berhenti berlangganan <b>0,951 kali</b> dibandingkan yang lama berlangganannya <b>x</b> bulan.','OR = 0,951'],['Cara 2: dibalik','Jika lama berlangganan <b>x</b> bulan, odds berhenti berlangganan <b>1,051 kali</b> dibandingkan yang lama berlangganannya <b>(x + 1)</b> bulan.','1 / 0,951 = 1,051']]},
    {t:'trap',v:'<b>Penjelasannya:</b> kedua kalimat benar dan membawa informasi yang sama. OR 0,951 berarti odds di (x + 1) <b>lebih kecil</b> dari odds di x. Kalau pembandingnya ditukar, odds di x justru <b>1/0,951 = 1,051 kali lebih besar</b> dari odds di (x + 1). Yang berubah hanya siapa yang jadi "kelompok utama" dan siapa yang jadi pembanding. Cara 2 dipakai karena angka di atas 1 lebih mudah dibaca sebagai "lebih besar". Contoh angka 0,951 ini ilustrasi umum, bukan dari data panduan ini.'},
    {t:'p',v:'Untuk variabel kategorik berlaku sama: OR 0,5 untuk kategori A terhadap referensi berarti referensi memiliki odds 1/0,5 = <b>2 kali</b> kategori A.'}]},
-  {n:'3. Simulasi prediksi',blocks:[
-   {t:'p',v:'Masukkan data seorang mahasiswa, lalu lihat langkah hitungnya dan ke kategori mana model condong. Model memprediksi <b>berlangganan</b> bila peluangnya di atas cutoff 0,5.'},
-   {t:'sim',m:'B'}]}
  ]}
+]);
+add('b','Simulasi Prediksi','<b>Isian bisa diubah sendiri, lihat hasil prediksi.</b> Pilih salah satu contoh kasus atau ubah isiannya, lalu perhatikan langkah hitung dan peluang tiap kategori.',[
+ {t:'p',v:'Masukkan data seorang mahasiswa, lalu lihat langkah hitungnya dan ke kategori mana model condong. Model memprediksi <b>berlangganan</b> bila peluangnya di atas cutoff 0,5.'},
+ {t:'sim',m:'B'}
 ]);
 SIMS.B={pre:[['Kasus A: uang saku kecil',{x2:10,x4:3,x5:1}],['Kasus B: uang saku besar',{x2:20,x4:8,x5:2}],['Kasus C: dekat batas',{x2:15,x4:5,x5:3}]],
  fields:[{k:'x2',l:'X2 Uang saku (Rp ratus ribu)',t:'n',min:5,max:33,step:.5},{k:'x4',l:'X4 Frekuensi AI (kali/hari)',t:'n',min:1,max:19,step:1},{k:'x5',l:'X5 Tujuan utama',t:'c',o:[[1,'Akademik (referensi)'],[2,'Projek/lomba/kerja'],[3,'Hiburan/kreatif']]}],
@@ -580,9 +586,16 @@ add('m','Interpretasi model akhir','Output sudah terbaca, saatnya <mark>menerjem
  {t:'tabs',tabs:[
   {n:'1. Bentuk model',blocks:[
    {t:'h',v:'Tiga persamaan logit (referensi: minat bakat)'},
-   {t:'eq',v:'g1 = ln[P(Manajerial)/P(Minat bakat)]    =  0,753 + 0,077 X2 + 0,041 X3(0) + 0,122 X4(0) + 0,606 X5 − 1,882 X7(0) − 3,678 X7(1) − 1,507 X7(2)\ng2 = ln[P(Keilmiahan)/P(Minat bakat)]    = −2,463 + 0,326 X2 + 1,326 X3(0) − 0,960 X4(0) + 0,032 X5 − 0,119 X7(0) − 2,124 X7(1) + 1,526 X7(2)\ng3 = ln[P(Kewirausahaan)/P(Minat bakat)] =  2,576 − 0,151 X2 − 1,329 X3(0) + 1,675 X4(0) + 0,225 X5 − 0,749 X7(0) − 2,542 X7(1) − 0,879 X7(2)'},
+   {t:'eq',tex:[String.raw`\begin{aligned}
+g_1=\ln\frac{P(\text{Manajerial})}{P(\text{Minat bakat})}&=0{,}753+0{,}077X_2+0{,}041X_{3(0)}+0{,}122X_{4(0)}+0{,}606X_5\\&\quad-1{,}882X_{7(0)}-3{,}678X_{7(1)}-1{,}507X_{7(2)}\\[6pt]
+g_2=\ln\frac{P(\text{Keilmiahan})}{P(\text{Minat bakat})}&=-2{,}463+0{,}326X_2+1{,}326X_{3(0)}-0{,}960X_{4(0)}+0{,}032X_5\\&\quad-0{,}119X_{7(0)}-2{,}124X_{7(1)}+1{,}526X_{7(2)}\\[6pt]
+g_3=\ln\frac{P(\text{Kewirausahaan})}{P(\text{Minat bakat})}&=2{,}576-0{,}151X_2-1{,}329X_{3(0)}+1{,}675X_{4(0)}+0{,}225X_5\\&\quad-0{,}749X_{7(0)}-2{,}542X_{7(1)}-0{,}879X_{7(2)}
+\end{aligned}`]},
    {t:'h',v:'Dari logit ke peluang'},
-   {t:'eq',v:'P(Minat bakat)    = 1 / (1 + e^g1 + e^g2 + e^g3)\nP(Manajerial)     = e^g1 / (1 + e^g1 + e^g2 + e^g3)\nP(Keilmiahan)     = e^g2 / (1 + e^g1 + e^g2 + e^g3)\nP(Kewirausahaan)  = e^g3 / (1 + e^g1 + e^g2 + e^g3)'},
+   {t:'eq',tex:[String.raw`\begin{aligned}
+P(\text{Minat bakat})&=\frac{1}{D}, &\quad P(\text{Manajerial})&=\frac{e^{g_1}}{D}\\[6pt]
+P(\text{Keilmiahan})&=\frac{e^{g_2}}{D}, &\quad P(\text{Kewirausahaan})&=\frac{e^{g_3}}{D}
+\end{aligned}`,String.raw`D=1+e^{g_1}+e^{g_2}+e^{g_3}`]},
    {t:'p',v:'Keempat peluang selalu berjumlah 1. Kategori yang diprediksi adalah yang <b>peluangnya terbesar</b>. Minat bakat tidak punya persamaan sendiri karena ia referensi (g = 0, e^0 = 1).'},
    {t:'table',head:['Simbol','Arti','Referensi'],rows:[['X2','Semester (angka)','—'],['X5','Frekuensi kepanitiaan per semester (angka)','—'],['X3(0)','1 jika <b>saintek</b>, 0 jika soshum','Soshum'],['X4(0)','1 jika <b>punya usaha</b>, 0 jika tidak','Tidak punya usaha'],['X7(0)','1 jika <b>tidak ikut ekskul</b> di SMA','Organisasi/kepemimpinan'],['X7(1)','1 jika ekskul <b>olahraga/seni/lainnya</b>','Organisasi/kepemimpinan'],['X7(2)','1 jika ekskul <b>sains/akademik</b>','Organisasi/kepemimpinan']]}]},
   {n:'2. Interpretasi tiap parameter',blocks:[
@@ -592,10 +605,11 @@ add('m','Interpretasi model akhir','Output sudah terbaca, saatnya <mark>menerjem
    {t:'h',v:'Logit 2: Keilmiahan dibanding Minat bakat'},{t:'table',head:['Parameter','B','OR','Sig.','Interpretasi'],rows:mnlInterp(2)},
    {t:'h',v:'Logit 3: Kewirausahaan dibanding Minat bakat'},{t:'table',head:['Parameter','B','OR','Sig.','Interpretasi'],rows:mnlInterp(3)},
    {t:'p',v:'Konstanta tiap logit adalah log odds memilih kategori itu dibanding minat bakat saat semua X bernilai 0 dan kategori X berada di referensi. Fungsinya menggeser persamaan, bukan diinterpretasikan.'}]},
-  {n:'3. Simulasi prediksi',blocks:[
-   {t:'p',v:'Masukkan data seorang mahasiswa. Model menghitung tiga logit, mengubahnya jadi empat peluang, dan <b>condong ke kategori dengan peluang terbesar</b>.'},
-   {t:'sim',m:'M'}]}
  ]}
+]);
+add('m','Simulasi Prediksi','<b>Isian bisa diubah sendiri, lihat hasil prediksi.</b> Pilih salah satu contoh kasus atau ubah isiannya, lalu perhatikan langkah hitung dan peluang tiap kategori.',[
+ {t:'p',v:'Masukkan data seorang mahasiswa. Model menghitung tiga logit, mengubahnya jadi empat peluang, dan <b>condong ke kategori dengan peluang terbesar</b>.'},
+ {t:'sim',m:'M'}
 ]);
 SIMS.M={pre:[['Kasus 1',{x2:5,x3:0,x4:1,x5:0,x7:1}],['Kasus 2',{x2:5,x3:0,x4:1,x5:5,x7:3}],['Kasus 3',{x2:8,x3:0,x4:1,x5:0,x7:2}],['Kasus 4',{x2:2,x3:1,x4:0,x5:2,x7:0}]],
  fields:[{k:'x2',l:'X2 Semester',t:'n',min:1,max:10,step:1},{k:'x3',l:'X3 Rumpun prodi',t:'c',o:[[0,'Saintek'],[1,'Soshum (referensi)']]},{k:'x4',l:'X4 Punya usaha',t:'c',o:[[0,'Ya'],[1,'Tidak (referensi)']]},{k:'x5',l:'X5 Frekuensi kepanitiaan',t:'n',min:0,max:9,step:1},{k:'x7',l:'X7 Ekskul SMA',t:'c',o:[[0,'Tidak ikut'],[1,'Olahraga/seni/lainnya'],[2,'Sains/akademik'],[3,'Organisasi (referensi)']]}],
@@ -677,10 +691,15 @@ add('o','Interpretasi model akhir','Output sudah terbaca, saatnya <mark>menerjem
  {t:'tabs',tabs:[
   {n:'1. Bentuk model',blocks:[
    {t:'h',v:'Persamaan model akhir (logit kumulatif)'},
-   {t:'eq',v:'logit[P(Y ≤ j)] = θj − ( 0,963 X2(0) − 1,837 X4(0) − 1,171 X4(1) − 0,261 X4(2)\n                         − 2,697 X5(0) − 1,791 X5(1) − 0,302 X5(2) + 0,404 X6 )\n\nθ1 = −3,266   θ2 = −0,587   θ3 = 1,732'},
+   {t:'eq',tex:[String.raw`\operatorname{logit}[P(Y\le j)]=\theta_j-\eta`,String.raw`\begin{aligned}\eta&=0{,}963X_{2(0)}-1{,}837X_{4(0)}-1{,}171X_{4(1)}-0{,}261X_{4(2)}\\&\quad-2{,}697X_{5(0)}-1{,}791X_{5(1)}-0{,}302X_{5(2)}+0{,}404X_6\end{aligned}`,String.raw`\theta_1=-3{,}266,\quad\theta_2=-0{,}587,\quad\theta_3=1{,}732`]},
    {t:'p',v:'Tiga persamaan (j = 1, 2, 3) <b>memiliki bagian β yang sama</b> dan hanya beda di titik potong θj. Itulah arti proportional odds. P(Y ≤ j) adalah peluang berada di posisi j <b>atau lebih rendah</b>.'},
    {t:'h',v:'Dari logit ke peluang tiap posisi'},
-   {t:'eq',v:'η = 0,963 X2(0) − 1,837 X4(0) − … + 0,404 X6\nP(Y ≤ j) = 1 / (1 + e^−(θj − η))\n\nP(Belum pernah)   = P(Y ≤ 0)\nP(Pelaksana)      = P(Y ≤ 1) − P(Y ≤ 0)\nP(Koordinator)    = P(Y ≤ 2) − P(Y ≤ 1)\nP(Pimpinan inti)  = 1 − P(Y ≤ 2)'},
+   {t:'eq',tex:[String.raw`P(Y\le j)=\frac{1}{1+e^{-(\theta_j-\eta)}}`,String.raw`\begin{aligned}
+P(\text{Belum pernah})&=P(Y\le 0)\\
+P(\text{Pelaksana})&=P(Y\le 1)-P(Y\le 0)\\
+P(\text{Koordinator})&=P(Y\le 2)-P(Y\le 1)\\
+P(\text{Pimpinan inti})&=1-P(Y\le 2)
+\end{aligned}`]},
    {t:'table',head:['Simbol','Arti','Referensi'],rows:[['X2(0)','1 jika <b>pernah</b> jadi pengurus SMA','Tidak pernah'],['X4(0), X4(1), X4(2)','1 jika LKMM <b>Pra-TD, TD, TM</b>','LKMM-TL'],['X5(0), X5(1), X5(2)','1 jika cakupan tertinggi <b>prodi, departemen, fakultas</b>','Kampus'],['X6','Semester (angka)','—']]},
    {t:'p',v:'Tanda minus di depan tanda kurung adalah bawaan rumus SPSS (θ − βx): <b>η yang lebih besar menggeser peluang ke posisi yang lebih tinggi</b>.'}]},
   {n:'2. Interpretasi tiap parameter',blocks:[
@@ -696,10 +715,11 @@ add('o','Interpretasi model akhir','Output sudah terbaca, saatnya <mark>menerjem
     ['X5 Cakupan departemen','−1,791','<b>0,167</b>','0,001','Cakupan departemen memiliki odds posisi yang lebih tinggi sebesar <b>0,167 kali</b> cakupan kampus.<br><b>Dibalik:</b> cakupan kampus memiliki odds <b>5,994 kali</b> cakupan departemen (1 ÷ 0,167).'],
     ['X5 Cakupan fakultas','−0,302','0,739','0,577','<span class="dim">Tidak signifikan, tidak diinterpretasikan.</span>']]},
    {t:'p',v:'<b>Threshold (θ)</b> tidak diinterpretasikan; ia hanya titik potong yang menentukan batas antar posisi di persamaan.'}]},
-  {n:'3. Simulasi prediksi',blocks:[
-   {t:'p',v:'Masukkan data seorang mahasiswa. Model menghitung η, peluang kumulatif tiap titik potong, lalu peluang tiap posisi, dan <b>condong ke posisi dengan peluang terbesar</b>.'},
-   {t:'sim',m:'O'}]}
  ]}
+]);
+add('o','Simulasi Prediksi','<b>Isian bisa diubah sendiri, lihat hasil prediksi.</b> Pilih salah satu contoh kasus atau ubah isiannya, lalu perhatikan langkah hitung dan peluang tiap kategori.',[
+ {t:'p',v:'Masukkan data seorang mahasiswa. Model menghitung η, peluang kumulatif tiap titik potong, lalu peluang tiap posisi, dan <b>condong ke posisi dengan peluang terbesar</b>.'},
+ {t:'sim',m:'O'}
 ]);
 SIMS.O={pre:[['Kasus 1',{x2:1,x4:0,x5:0,x6:2}],['Kasus 2',{x2:1,x4:1,x5:1,x6:3}],['Kasus 3',{x2:1,x4:2,x5:1,x6:6}],['Kasus 4',{x2:0,x4:3,x5:3,x6:7}]],
  fields:[{k:'x2',l:'X2 Pernah pengurus SMA',t:'c',o:[[0,'Ya'],[1,'Tidak (referensi)']]},{k:'x4',l:'X4 Tingkat LKMM',t:'c',o:[[0,'Pra-TD'],[1,'TD'],[2,'TM'],[3,'TL (referensi)']]},{k:'x5',l:'X5 Cakupan tertinggi',t:'c',o:[[0,'Program studi'],[1,'Departemen'],[2,'Fakultas'],[3,'Kampus (referensi)']]},{k:'x6',l:'X6 Semester',t:'n',min:1,max:10,step:1}],
@@ -728,7 +748,7 @@ add('kilat','Jalur kilat: ringkasan per model','Satu tab per model. Isinya uruta
     ['Klasifikasi','<b>Akurasi 73,6%</b>, sensitivitas 54,8%, spesifisitas 85,3%','Baseline 61,8%, model lebih baik'],
     ['AUC','<b>0,772</b>','Daya pembeda cukup baik']]},
    {t:'h',v:'Model dan interpretasi'},
-   {t:'eq',v:'logit(P) = −4,045 + 0,143 X2 + 0,193 X4 + 1,167 X5(2) + 0,596 X5(3)\nP = 1 / (1 + e^−logit)'},
+   {t:'eq',tex:[String.raw`\operatorname{logit}(P)=-4{,}045+0{,}143\,X_2+0{,}193\,X_4+1{,}167\,X_{5(2)}+0{,}596\,X_{5(3)}`,String.raw`P=\frac{1}{1+e^{-\operatorname{logit}(P)}}`]},
    {t:'table',head:['Variabel','OR','Kalimat siap tulis'],rows:[
     ['X2 Uang saku','<b>1,154</b>','Jika uang saku naik 1 satuan, odds berlangganan AI menjadi <b>1,154 kali</b> odds sebelumnya.'],
     ['X4 Frekuensi AI','<b>1,213</b>','Jika frekuensi pakai AI naik 1 satuan, odds berlangganan menjadi <b>1,213 kali</b>.'],
@@ -752,7 +772,7 @@ add('kilat','Jalur kilat: ringkasan per model','Satu tab per model. Isinya uruta
     ['Pseudo R²','<b>Nagelkerke 0,566</b>; McFadden 0,275','Model kuat'],
     ['Klasifikasi','<b>Akurasi 61,3%</b>, macro F1 0,610','Baseline 31,1%, model jauh lebih baik']]},
    {t:'h',v:'Model dan interpretasi'},
-   {t:'eq',v:'gk = ln[P(kategori k) / P(Minat bakat)],  k = 1, 2, 3  (tiga persamaan)\nP(k) = e^gk / (1 + e^g1 + e^g2 + e^g3)'},
+   {t:'eq',tex:[String.raw`g_k=\ln\frac{P(\text{kategori }k)}{P(\text{Minat bakat})},\quad k=1,2,3\ \ (\text{tiga persamaan})`,String.raw`P(k)=\frac{e^{g_k}}{1+e^{g_1}+e^{g_2}+e^{g_3}}`]},
    {t:'table',head:['Parameter','OR','Kalimat siap tulis'],rows:[
     ['X5 kepanitiaan (Manajerial)','<b>1,833</b>','Setiap tambahan 1 kepanitiaan, odds memilih <b>manajerial</b> dibanding minat bakat menjadi <b>1,833 kali</b>.'],
     ['X2 semester (Keilmiahan)','<b>1,385</b>','Setiap kenaikan 1 semester, odds memilih <b>keilmiahan</b> dibanding minat bakat menjadi <b>1,385 kali</b>.'],
@@ -777,7 +797,7 @@ add('kilat','Jalur kilat: ringkasan per model','Satu tab per model. Isinya uruta
     ['Pseudo R²','<b>Nagelkerke 0,535</b>','Model kuat'],
     ['Klasifikasi','<b>Akurasi 55,0%</b>, macro F1 0,525','Baseline 35,0%']]},
    {t:'h',v:'Model dan interpretasi'},
-   {t:'eq',v:'logit[P(Y ≤ j)] = θj − η,  η = 0,963 X2(0) − 1,837 X4(0) − … + 0,404 X6\nθ1 = −3,266   θ2 = −0,587   θ3 = 1,732'},
+   {t:'eq',tex:[String.raw`\operatorname{logit}[P(Y\le j)]=\theta_j-\eta,\qquad \eta=0{,}963X_{2(0)}-1{,}837X_{4(0)}-\cdots+0{,}404X_6`,String.raw`\theta_1=-3{,}266,\quad\theta_2=-0{,}587,\quad\theta_3=1{,}732`]},
    {t:'table',head:['Parameter','OR','Kalimat siap tulis'],rows:[
     ['X6 semester','<b>1,497</b>','Setiap kenaikan 1 semester, odds berada di posisi yang lebih tinggi menjadi <b>1,497 kali</b>.'],
     ['X2 pengurus SMA (ya)','<b>2,620</b>','Mahasiswa yang pernah jadi pengurus SMA memiliki odds posisi yang lebih tinggi <b>2,620 kali</b> yang tidak pernah.'],
